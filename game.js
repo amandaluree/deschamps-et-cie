@@ -204,12 +204,20 @@
   }
   // An evening upstairs: arrival and the first read (beat 0), the second read (beat 2), afterwards (beat 3).
   // A "stop" goes straight to afterwards, and the same evening comes round again another week.
+  // the age setting: 'full' (18+), 'fade' (the door closes), or null (not asked yet)
+  const AGE_KEY = 'dc-age-v1';
+  const ageMode = () => localStorage.getItem(AGE_KEY);
+  const faded = () => ageMode() !== 'full';
+  let ageConfirm = false;
   function eveningIndex(cid) {
     const c = S.a3.clients[cid], p = c.path || 0, n = A3.PATHS[cid].evenings.length;
     return p < n ? p : 2 + ((p - n) % (n - 2));
   }
+  const pairOk = id => hasArt(`art/scenes/pair-${id}.jpg`) && !(faded() && id === 'adele');
   function eveningBeat(cid, beat) {
-    const P = A3.PATHS[cid], C = A3.CLIENTS[cid], c = S.a3.clients[cid], ev = P.evenings[eveningIndex(cid)];
+    const P = A3.PATHS[cid], C = A3.CLIENTS[cid], c = S.a3.clients[cid], F = A3.FADE;
+    let ev = P.evenings[eveningIndex(cid)];
+    if (faded()) ev = { ...ev, after: { text: F.after(C.name), choices: [{ label: F.downLabel, care: true, text: F.down }] } };
     const base = { portrait: cid, night: true, title: `${C.night} evening · ${ev.title}` };
     // the order of the choices varies by evening, so the good read is never always in the same place
     const turn = (arr, k) => arr.map((_, i) => arr[(i + k) % arr.length]);
@@ -219,6 +227,8 @@
     const read = (r, next) => turn(r.choices.map(owned).filter(Boolean), shift).map(ch => ({ label: ch.label, next,
       give: [...(beat === 0 ? ['eve:start:' + cid] : []), ...(ch.read === 'good' ? ['eve:good'] : ch.read === 'stop' ? ['eve:stop'] : [])],
       text: ch.text, ...(ch.read === 'stop' ? { next: `eve:${cid}:3` } : {}) }));
+    if (beat === 0 && faded()) return { ...base, text: ev.arrive + '\n\n' + F.door,
+      choices: [{ label: F.label, next: `eve:${cid}:3`, give: ['eve:start:' + cid, 'eve:good', 'eve:good'], text: F.passing }] };
     if (beat === 0) return { ...base, text: (c.retry ? `<em>${C.name} has asked to try this one again.</em>\n\n` : '') + ev.arrive + '\n\n' + ev.read1.text, choices: read(ev.read1, `eve:${cid}:2`) };
     if (beat === 2) return { ...base, text: ev.read2.text, choices: read(ev.read2, `eve:${cid}:3`) };
     // afterwards: the goodbye is chosen by what the bond will be once this evening is counted
@@ -227,7 +237,7 @@
       choices: turn(ev.after.choices, shift + 1).map(ch => {
         const pts = e.score + (ch.care ? 1 : 0), bond = (c.bond || 0) + pts;
         const bye = ev.noBye ? '' : P.bye[bond >= 10 ? 2 : bond >= 4 ? 1 : 0];   // a perfect run: close, then a breath away by the second evening, a kiss by the fourth
-        const pair = bond >= 10 && hasArt(`art/scenes/pair-${cid}.jpg`) ? `pair-${cid}` : undefined;
+        const pair = bond >= 10 && pairOk(cid) ? `pair-${cid}` : undefined;
         return { label: ch.label, scene: pair, give: [...(ch.care ? ['eve:care'] : []), 'eve:end'],
           text: ch.text + (bye ? '\n\n' + bye : '') + (pts >= 3 ? `\n\n<em>${C.name} leaves a little more than the fee on the chair: +${A3.BOND_GIFT} fr.</em>` : '') };
       }) };
@@ -986,9 +996,9 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
       <h2 class="sign">The people in her life</h2>
       <ul class="p-people">${people.map(p => `<li>${portrait(p.id, 'sm')}<div><b>${p.name}</b><p>${pickLine(p.lines)}</p></div></li>`).join('')}</ul>
       ${S.a3 ? `<h2 class="sign">Upstairs</h2>
-        ${women.length ? `<ul class="p-people p-women">${women.map(([id, c]) => `<li>${(c.bond || 0) >= 10 && hasArt(`art/scenes/pair-${id}.jpg`) ? `<div class="portrait sm pair" style="background-image:url(art/scenes/pair-${id}.jpg)" aria-hidden="true"></div>` : portrait(id, 'sm')}<div><b><span class="sym">${c.symbol || '·'}</span> ${A3.CLIENTS[id].name}</b><p>${c.stage === 'gone' ? P.gone : P.women[id] || ''}${c.nights ? ` <em>${c.nights} evening${c.nights > 1 ? 's' : ''}.</em>` : ''}</p></div></li>`).join('')}</ul>` : `<p class="facts">Nobody has climbed the side stair yet.</p>`}
+        ${women.length ? `<ul class="p-people p-women">${women.map(([id, c]) => `<li>${(c.bond || 0) >= 10 && pairOk(id) ? `<div class="portrait sm pair" style="background-image:url(art/scenes/pair-${id}.jpg)" aria-hidden="true"></div>` : portrait(id, 'sm')}<div><b><span class="sym">${c.symbol || '·'}</span> ${A3.CLIENTS[id].name}</b><p>${c.stage === 'gone' ? P.gone : (faded() ? (P.women[id] || '').replace(/^Comes [^.]*\.\s*/, '') : P.women[id] || '')}${c.nights ? ` <em>${c.nights} evening${c.nights > 1 ? 's' : ''}.</em>` : ''}</p></div></li>`).join('')}</ul>` : `<p class="facts">Nobody has climbed the side stair yet.</p>`}
         ${rules.length ? `<div class="kicker">Her terms, as she's learned them</div><ul class="p-facts p-terms">${rules.map(r => `<li>${A3.RULES[r]}</li>`).join('')}</ul>` : ''}` : ''}
-      <div class="actions">${S.a2 ? `<button class="btn ghost" data-act="crafttoggle">Making garments herself: ${window.Craft && Craft.on ? 'on' : 'off'}</button>` : ''}<button class="btn primary" data-act="unprofile">Back</button></div>
+      <div class="actions"><button class="btn ghost" data-act="agetoggle">${faded() ? (ageConfirm ? 'Tap again: I confirm I\'m 18 or older' : 'Evenings upstairs: door closed') : 'Evenings upstairs: the full story'}</button>${S.a2 ? `<button class="btn ghost" data-act="crafttoggle">Making garments herself: ${window.Craft && Craft.on ? 'on' : 'off'}</button>` : ''}<button class="btn primary" data-act="unprofile">Back</button></div>
     </section>`;
   }
 
@@ -1003,6 +1013,16 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
   function render() {
     const scr = S.screen;
     let html = '';
+    if (!ageMode()) {
+      const A = D.AGE;
+      $screen.innerHTML = `<section class="intro age-gate">
+        <div class="scene" style="background-image:url(art/scenes/${D.INTRO[0].art}.jpg)"><div class="scene-fade"></div></div>
+        <div class="intro-body"><div class="kicker">${A.kicker}</div><h1>${A.title}</h1>${paras(A.text)}
+        <button class="btn primary" data-act="age" data-mode="full">${A.adult}</button>
+        <button class="btn ghost" data-act="age" data-mode="fade">${A.minor}</button>
+        <p class="facts">${A.note}</p></div></section>`;
+      $sheet.hidden = true; return;
+    }
     if (scr === 'intro') {
       const c = D.INTRO[S.intro];
       html = `<section class="intro">
@@ -1259,6 +1279,13 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
     nextweek() { if (S.a4) nextWeek4(); else if (S.a3) nextWeek3(); else nextWeek(); window.scrollTo(0, 0); },
     act4() { startAct4(); window.scrollTo(0, 0); },
     eat() { eatMeal(); },
+    age(el) { localStorage.setItem(AGE_KEY, el.dataset.mode); Sfx.play('tap'); render(); window.scrollTo(0, 0); },
+    agetoggle() {
+      if (!faded()) { localStorage.setItem(AGE_KEY, 'fade'); ageConfirm = false; toast('The door closes on the evenings.'); }
+      else if (!ageConfirm) { ageConfirm = true; }
+      else { localStorage.setItem(AGE_KEY, 'full'); ageConfirm = false; toast('The full story.'); }
+      render();
+    },
     crafttoggle() { if (!window.Craft) return; Craft.set(!Craft.on); toast(Craft.on ? 'She makes them herself: cutting, pinning, sewing.' : 'One tap an order: the girls do the rest.'); render(); },
     profile() { if (S.sheet) return; S.profileBack = S.screen; S.screen = 'profile'; Sfx.play('tap'); save(); render(); window.scrollTo(0, 0); },
     unprofile() { S.screen = S.profileBack || 'house'; S.profileBack = null; save(); render(); window.scrollTo(0, 0); },

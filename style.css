@@ -319,3 +319,7 @@ button.tired.hungry { border: 0; cursor: pointer; font-family: inherit; backgrou
 .craft-foot .btn { width: auto; margin: 0; padding: .5rem 1rem; }
 .craft-foot .btn[hidden] { display: none; }
 body.crafting { overflow: hidden; }
+
+/* the age gate */
+.age-gate .btn + .btn { margin-top: .6rem; }
+.age-gate .facts { margin-top: 1rem; }

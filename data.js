@@ -24,6 +24,17 @@ window.DC = (() => {
   DC.START = { francs: 520, fatigue: 0 };
   DC.HANDS = { anouk: 6, rosa: 2, linen: 1 };   // hands per day; fatigue takes one each
   DC.FATIGUE_MAX = 4;
+  // shown once, before anything else; the choice is kept on the device, apart from the save
+  DC.AGE = {
+    kicker: `Before you begin`,
+    title: `Deschamps et Cie`,
+    text: `A story of a dressmaker's shop in Montmartre, 1893, and of what its owner does in the rooms upstairs after dark.
+
+It is a story for adults. It deals with sex work and with power between women: restraint, discipline and care, always chosen, never explicit.`,
+    adult: `I'm 18 or older: the full story`,
+    minor: `I'm under 18: close the door on the evenings`,
+    note: `Under 18, the evenings upstairs fade to black: you'll see each woman arrive and leave, and nothing in between. You can change this later on Anouk's page.`,
+  };
 
   // ---------------------------------------------------------------- the intro: The Machines
   DC.INTRO = [
@@ -781,6 +792,17 @@ The flower woman tucks the coin away. "Then the right people will hear, Mademois
     voice: `Nothing but her voice`,
   };
   A3.BOND_GIFT = 10;
+  // the door-closed version of an evening (players under 18): the arrival, then the door, then afterwards
+  A3.FADE = {
+    door: `Anouk turns the key in the lock, and draws the curtain across the window.
+
+What happens in the room above the shop belongs to the two of them.`,
+    label: `Close the door`,
+    passing: `The lamp burns low. On the landing the clock strikes, and after a long while strikes again.`,
+    after: name => `Later there is tea by the fire, and the long, easy quiet that comes afterwards. ${name} sits wrapped in the plaid with both hands round her cup, and for a while neither of them needs to say anything at all.`,
+    down: `When the cup is empty, Anouk takes up the lamp and goes with her to the door.`,
+    downLabel: `Light her to the door`,
+  };
   A3.LAPSE = 4;   // weeks in a row a regular's night can be cancelled (Anouk too tired) before she stops writing
   A3.LAPSED = name => `${name} has stopped writing. Four weeks without her night.`;
   A3.NIGHTS = {
