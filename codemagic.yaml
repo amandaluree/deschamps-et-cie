@@ -1,5 +1,5 @@
 # Codemagic build for the iPhone app: "Start new build" in Codemagic, branch main, workflow "iOS to TestFlight".
-# Needs, in Codemagic: an App Store Connect API key named "codemagic" (Settings > Integrations > Developer Portal),
+# Needs, in Codemagic: an App Store Connect API key named "Codemagic" (Settings > Integrations > Developer Portal),
 # and a distribution certificate plus an App Store profile for com.aprivatefitting.game (Settings > Code signing identities).
 
 workflows:
@@ -8,7 +8,7 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 60
     integrations:
-      app_store_connect: codemagic
+      app_store_connect: Codemagic
     environment:
       node: 22
       xcode: latest
