@@ -302,3 +302,4 @@ button.tired.hungry { border: 0; cursor: pointer; font-family: inherit; backgrou
 .p-women .portrait.pair { width: 104px; height: 104px; border-radius: 12px; }
 /* the pairing pictures keep both faces in view in the banner */
 .sheet-scene[style*="pair-"] { background-position: center 18%; }
+.rest-note { margin: -4px 0 14px; font-size: .9rem; }

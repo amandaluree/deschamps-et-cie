@@ -4480,6 +4480,12 @@ Hortense nods, at once, gracefully, as if she'd been reminded of a rule of prece
     looks: `Dark hair in a working coil by day, a loose braid at night. Iris at the wrists and throat. Hands worn by shears and pins. She wears what she makes.`,
     tired: [`Rested`, `Well enough`, `Tired`, `Exhausted`, `At the end of herself`],
     hunger: [`Fed`, `Could eat`, `Hungry`, `Light-headed`, `Hasn't eaten properly in days`],
+    restNote: {   // how she rests, act by act (shown under the tiredness bar)
+      1: `To rest: end a day with three hands unused. A Sunday at Camille's clears it all.`,
+      2: `To rest: get through a week without sewing late.`,
+      3: `To rest: end a week with three evening hands unused.`,
+      4: `To rest: end a week with six hands unused. Cancelling a night upstairs gives back three, and the woman will understand.`,
+    },
     hungerNote: `She overworks and forgets to eat. When she's hungry she tires faster, and Rosa notices before she does.`,
     facts: [
       { need: [], text: `She grew up in factory poverty. As a small child she worked a treadle beside her mother.` },

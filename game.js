@@ -381,10 +381,12 @@
     let n = 1 + Math.floor(a.rep / 8) + (Math.random() < 0.5 ? 1 : 0) + (has('prices:low') ? 1 : 0) + (has('rosa:full') ? 1 : 0) + Math.ceil(S.hires.length / 2);   // more girls at the tables, more work through the door
     if (weekDate(a.week) >= new Date(1893, 6, 17)) n -= 1;   // Paris begins to leave
     n = clamp(n, 1, 6);
-    const pool = A2.CLIENTS.filter(c => (c.minRep || 0) <= a.rep && !(c.once && a.used.includes(c.id)));
+    const onTable = new Set(a.orders.map(o => o.client));   // one order per customer on the screen at a time
+    const pool = A2.CLIENTS.filter(c => (c.minRep || 0) <= a.rep && !(c.once && a.used.includes(c.id)) && !onTable.has(c.id));
     for (let i = 0; i < n && pool.length; i++) {
       const c = pick(pool), gid = pick(c.wants), g = A2.GARMENTS[gid];
-      if (c.once) { a.used.push(c.id); pool.splice(pool.indexOf(c), 1); }
+      pool.splice(pool.indexOf(c), 1);
+      if (c.once) a.used.push(c.id);
       const price = Math.round(g.price * (has('prices:low') ? 0.85 : 1));
       a.orders.push({ id: a.nextId++, client: c.id, garment: gid, work: g.work, done: 0, price, due: a.week + pick(A2.DUE) - 1, status: 'offer' });
     }
@@ -637,13 +639,15 @@
     if (a.chapter === 1 && a.cw >= 5) n -= 1;   // July: Paris begins to leave
     if (K().DEMAND) n = K().DEMAND[a.cw - 1] + (Math.random() < 0.3 ? 1 : 0);   // winter: the counter goes quiet
     n = clamp(n, K().DEMAND ? 0 : 1, 4);
-    const pool = A2.CLIENTS.filter(c => (c.minRep || 0) <= rep && !(c.once && a.used.includes(c.id)));
+    const onTable = new Set(a.orders.map(o => o.client));   // one order per customer on the screen at a time
+    const pool = A2.CLIENTS.filter(c => (c.minRep || 0) <= rep && !(c.once && a.used.includes(c.id)) && !onTable.has(c.id));
     const mourning = has('mourning') && a.chapter === 1;
     for (let i = 0; i < n && pool.length; i++) {
       const c = pick(pool); let gid = pick(c.wants);
+      pool.splice(pool.indexOf(c), 1);
       if (mourning && Math.random() < 0.5) gid = 'mourning';
       const g = A2.GARMENTS[gid];
-      if (c.once) { a.used.push(c.id); pool.splice(pool.indexOf(c), 1); }
+      if (c.once) a.used.push(c.id);
       a.orders.push({ id: a.nextId++, client: c.id, garment: gid, work: g.work, done: 0, price: g.price,
         cloth: g.cloth ? K().CLOTH[g.cloth] : 0, due: a.n + pick(K().DUE) - 1, status: 'offer' });
     }
@@ -932,6 +936,7 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
       <h2 class="sign">How she is</h2>
       <div class="p-body slip">
         ${meter('Tiredness', S.fatigue, D.FATIGUE_MAX, P.tired, 3)}
+        <p class="facts rest-note">${P.restNote[S.a4 ? 4 : S.a3 ? 3 : S.a2 ? 2 : 1]}</p>
         ${meter('Hunger', S.hunger, 4, P.hunger, 3)}
         <p class="facts">${P.hungerNote}</p>
         <button class="btn ghost sm" data-act="eat" ${S.hunger > 0 && S.hands > 0 ? '' : 'aria-disabled="true"'}>${P.eat.label}: 1 hand, ${cost} fr</button>
