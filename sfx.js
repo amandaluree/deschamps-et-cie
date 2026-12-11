@@ -3,6 +3,8 @@
 window.Sfx = (() => {
   let ctx = null, on = localStorage.getItem('dc-sfx-v1') !== '0';
   const ac = () => (ctx ||= new (window.AudioContext || window.webkitAudioContext)());
+  // iOS keeps a context made before the first tap muted: wake it on every tap
+  ["pointerdown", "touchend"].forEach(e => document.addEventListener(e, () => { if (ctx && ctx.state !== "running") ctx.resume(); }, { passive: true }));
   function tone(freq, start, dur, gain = 0.2, type = 'sine') {
     const c = ac(), o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.value = freq;

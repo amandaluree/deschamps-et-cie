@@ -26,4 +26,7 @@ let html = await readFile(join(root, 'index.html'), 'utf8');
 html = html.replace(/<link rel="preconnect"[^>]*>\n/, '').replace(/<link href="https:\/\/fonts\.googleapis\.com[^>]*>/, '<link rel="stylesheet" href="fonts.css">');
 if (/googleapis/.test(html)) throw new Error('index.html still loads Google Fonts');
 await writeFile(join(www, 'index.html'), html);
+// every file the page loads must be in www/, or the app breaks while the web version works
+const { access } = await import('node:fs/promises');
+for (const [, f] of html.matchAll(/(?:src|href)="([^"?#:]+)(?:\?[^"]*)?"/g)) await access(join(www, f)).catch(() => { throw new Error('index.html loads ' + f + ' but it is not in www/: add it to the list in build.mjs'); });
 console.log('www/ built');
