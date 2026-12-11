@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Deschamps et Cie</string>
+    <string name="title_activity_main">Deschamps et Cie</string>
+    <string name="package_name">com.deschampsetcie.game</string>
+    <string name="custom_url_scheme">com.deschampsetcie.game</string>
+</resources>

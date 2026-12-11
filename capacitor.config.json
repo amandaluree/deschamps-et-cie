@@ -1,0 +1,26 @@
+{
+  "appId": "com.deschampsetcie.game",
+  "appName": "Deschamps et Cie",
+  "webDir": "www",
+  "backgroundColor": "#F5EDDE",
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#521e3d",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "LIGHT",
+      "backgroundColor": "#F5EDDE",
+      "overlaysWebView": false
+    }
+  }
+}

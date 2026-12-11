@@ -1,0 +1,27 @@
+{
+  "name": "deschamps-et-cie",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deschamps et Cie: a dressmaker's shop in Montmartre, 1893.",
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "build": "node scripts/build.mjs",
+    "sync": "node scripts/build.mjs && npx cap sync",
+    "assets": "node scripts/icons.mjs && capacitor-assets generate --iconBackgroundColor \"#521e3d\" --iconBackgroundColorDark \"#521e3d\" --splashBackgroundColor \"#521e3d\" --splashBackgroundColorDark \"#521e3d\""
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/ios": "^8.7.1",
+    "@capacitor/preferences": "^8.0.1",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.7.1",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/source-serif-4": "^5.3.2"
+  }
+}
