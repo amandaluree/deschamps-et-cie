@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">A Private Fitting</string>
-    <string name="title_activity_main">A Private Fitting</string>
+    <string name="app_name">Private Fitting</string>
+    <string name="title_activity_main">Private Fitting</string>
     <string name="package_name">com.deschampsetcie.game</string>
     <string name="custom_url_scheme">com.deschampsetcie.game</string>
 </resources>
