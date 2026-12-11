@@ -388,7 +388,16 @@ Anouk has done harder sums than these. She has never done them with her own name
     { id: 'bride', name: `A baker's daughter`, wants: ['wedding'], pays: 'cash', minRep: 12, once: true,
       line: `She is getting married in September. Her father has saved for this dress since she was born, and says so twice.` },
   ];
-  A2.DUE = [2, 3, 3, 4];   // weeks until an order is wanted, picked at random
+  A2.DUE = [2, 3, 3, 4];
+  // Making it herself: the dressmaking mini-games each garment goes through (craft.js), spread over Anouk's taps on the order
+  A2.CRAFT = {
+    alteration: ['fit'], shirtwaist: ['cut', 'sew'], summer: ['cut', 'pin', 'sew'], skirt: ['layout', 'cut', 'sew'],
+    mourning: ['cut', 'press'], costume: ['cut', 'pin', 'sew'], evening: ['cut', 'fit'], wedding: ['layout', 'cut', 'pin', 'sew', 'press', 'fit'],
+  };
+  A2.CRAFT_CLOTH = { costume: 'brocade', mourning: 'crepe', alteration: 'none' };   // what's on the table when it isn't the garment's bolt
+  A2.CRAFT_BONUS = 0.2;      // a perfectly made garment fetches up to a fifth more
+  A2.CRAFT_SAVE = 0.85;      // a layout this tight saves cloth (a length back in the cellar; in Acts IV-V, 40% of the cloth money)
+  A2.CRAFT_NOTE = { fine: ', beautifully made', poor: ', and she noticed the seams' };   // weeks until an order is wanted, picked at random
 
   // events: once each, at most one a week, at the start of the week. Needs may use week:n.
   A2.EVENTS = [

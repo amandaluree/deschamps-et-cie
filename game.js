@@ -392,6 +392,33 @@
     }
   }
   const order = id => S.a2.orders.find(o => o.id === +id);
+  // ------------------------------------------------ making it herself (craft.js): one or more steps play on each of Anouk's taps
+  function craftTap(o, before, perTap) {
+    if (!window.Craft || !Craft.on) return;
+    const steps = A2.CRAFT[o.garment] || []; o.step = o.step || 0;
+    const left = steps.length - o.step; if (left <= 0) return;
+    const tapsLeft = Math.max(1, Math.ceil((o.work - before) / perTap)), n = Math.ceil(left / tapsLeft);
+    const mine = steps.slice(o.step, o.step + n), from = o.step; o.step += n;
+    const gar = A2.GARMENTS[o.garment], id = o.id, act4 = !!S.a4;
+    save();
+    Craft.play(mine, { garment: cap(gar.name), garmentId: o.garment, client: who(o.client), cloth: A2.CRAFT_CLOTH[o.garment] || gar.cloth || 'cotton',
+      machine: act4 && !!S.a4.machine, from, total: steps.length, seed: id }).then(scores => {
+      const ord = (act4 ? S.a4 : S.a2).orders.find(x => x.id === id); if (!ord) return;
+      const got = scores.filter(x => x != null); ord.q = (ord.q || []).concat(got);
+      const li = mine.indexOf('layout');
+      if (li >= 0 && scores[li] != null && scores[li] >= A2.CRAFT_SAVE && gar.cloth) {
+        if (act4) { const back = Math.round(ord.cloth * 0.4); S.francs += back; toast(`A tight layout: ${back} fr of cloth to spare.`); }
+        else { S.a2.stock[gar.cloth]++; toast(`A tight layout saved a length of ${gar.cloth}.`); }
+      }
+      save(); render();
+    });
+  }
+  // what a finished garment fetches, given how well she made it
+  function made(o) {
+    if (!o.q || !o.q.length) return { price: o.price, note: '', rep: 0 };
+    const q = o.q.reduce((a, b) => a + b, 0) / o.q.length;
+    return { price: Math.round(o.price * (1 + A2.CRAFT_BONUS * q)), note: q >= 0.85 ? A2.CRAFT_NOTE.fine : q < 0.35 ? A2.CRAFT_NOTE.poor : '', rep: q >= 0.85 ? 1 : q < 0.35 ? -1 : 0 };
+  }
   function acceptOrder(id) {
     const o = order(id), g = A2.GARMENTS[o.garment];
     if (g.cloth && S.a2.stock[g.cloth] < 1) { toast(`No ${g.cloth} in the cellar. Buy a bolt first.`); return; }
@@ -402,7 +429,7 @@
   function workOrder(id) {
     const o = order(id), n = Math.min(A2.ASSIGN, o.work - o.done, S.hands);
     if (n <= 0) { toast('No hands left this week.'); return; }
-    o.done += n; S.hands -= n;
+    const before = o.done; o.done += n; S.hands -= n; craftTap(o, before, A2.ASSIGN);
     Sfx.play(o.done >= o.work ? 'coin' : 'tap'); Native.tap();
     if (o.done >= o.work) { o.status = 'ready'; toast(`${cap(A2.GARMENTS[o.garment].name)} for ${who(o.client)} is finished.`); }
     save(); render();
@@ -440,10 +467,10 @@
     }
     // deliveries
     for (const o of a.orders.filter(o => o.status === 'ready')) {
-      const c = CLIENT[o.client], what = `${cap(A2.GARMENTS[o.garment].name)} for ${who(o.client)}`;
-      if (c.pays === 'cash') { S.francs += o.price; lines.push([what, o.price]); }
-      else { a.owed.push({ client: o.client, amount: o.price, week: a.week + Math.max(1, c.delay - (has('rosa:full') ? 1 : 0)) }); lines.push([what + ', on account', 0]); }
-      a.rep += 1; o.status = 'gone';
+      const c = CLIENT[o.client], m = made(o), what = `${cap(A2.GARMENTS[o.garment].name)} for ${who(o.client)}${m.note}`;
+      if (c.pays === 'cash') { S.francs += m.price; lines.push([what, m.price]); }
+      else { a.owed.push({ client: o.client, amount: m.price, week: a.week + Math.max(1, c.delay - (has('rosa:full') ? 1 : 0)) }); lines.push([what + ', on account', 0]); }
+      a.rep += 1 + m.rep; o.status = 'gone';
     }
     // late and cancelled
     for (const o of a.orders.filter(o => o.status === 'active' && a.week >= o.due)) {
@@ -662,7 +689,7 @@
   function workOrder4(id) {
     const o = order4(id), n = Math.min(K().ASSIGN, S.hands, Math.ceil((o.work - o.done) / mult4()));
     if (n <= 0) { toast('No hands left this week.'); return; }
-    o.done = Math.min(o.work, o.done + n * mult4()); S.hands -= n;
+    const before = o.done; o.done = Math.min(o.work, o.done + n * mult4()); S.hands -= n; craftTap(o, before, K().ASSIGN * mult4());
     Sfx.play(o.done >= o.work ? 'coin' : 'tap'); Native.tap();
     if (o.done >= o.work) { o.status = 'ready'; toast(`${cap(A2.GARMENTS[o.garment].name)} for ${who(o.client)} is finished.`); }
     save(); render();
@@ -697,8 +724,8 @@
     }
     let takings = 0;
     for (const o of a.orders.filter(o => o.status === 'ready')) {
-      S.francs += o.price; takings += o.price; S.a2.rep += 1; o.status = 'gone';
-      lines.push([`${cap(A2.GARMENTS[o.garment].name)} for ${who(o.client)}`, o.price]);
+      const m = made(o); S.francs += m.price; takings += m.price; S.a2.rep += 1 + m.rep; o.status = 'gone';
+      lines.push([`${cap(A2.GARMENTS[o.garment].name)} for ${who(o.client)}${m.note}`, m.price]);
     }
     if (a.partner && takings) { const sh = Math.round(takings * K().PARTNER_SHARE); S.francs -= sh; lines.push([`Rosa's fifth, as partner`, -sh]); }
     for (const o of a.orders.filter(o => o.status === 'active' && a.n >= o.due)) {
@@ -954,7 +981,7 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
       ${S.a3 ? `<h2 class="sign">Upstairs</h2>
         ${women.length ? `<ul class="p-people p-women">${women.map(([id, c]) => `<li>${(c.bond || 0) >= 10 && hasArt(`art/scenes/pair-${id}.jpg`) ? `<div class="portrait sm pair" style="background-image:url(art/scenes/pair-${id}.jpg)" aria-hidden="true"></div>` : portrait(id, 'sm')}<div><b><span class="sym">${c.symbol || '·'}</span> ${A3.CLIENTS[id].name}</b><p>${c.stage === 'gone' ? P.gone : P.women[id] || ''}${c.nights ? ` <em>${c.nights} evening${c.nights > 1 ? 's' : ''}.</em>` : ''}</p></div></li>`).join('')}</ul>` : `<p class="facts">Nobody has climbed the side stair yet.</p>`}
         ${rules.length ? `<div class="kicker">Her terms, as she's learned them</div><ul class="p-facts p-terms">${rules.map(r => `<li>${A3.RULES[r]}</li>`).join('')}</ul>` : ''}` : ''}
-      <div class="actions"><button class="btn primary" data-act="unprofile">Back</button></div>
+      <div class="actions">${S.a2 ? `<button class="btn ghost" data-act="crafttoggle">Making garments herself: ${window.Craft && Craft.on ? 'on' : 'off'}</button>` : ''}<button class="btn primary" data-act="unprofile">Back</button></div>
     </section>`;
   }
 
@@ -1225,6 +1252,7 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
     nextweek() { if (S.a4) nextWeek4(); else if (S.a3) nextWeek3(); else nextWeek(); window.scrollTo(0, 0); },
     act4() { startAct4(); window.scrollTo(0, 0); },
     eat() { eatMeal(); },
+    crafttoggle() { if (!window.Craft) return; Craft.set(!Craft.on); toast(Craft.on ? 'She makes them herself: cutting, pinning, sewing.' : 'One tap an order: the girls do the rest.'); render(); },
     profile() { if (S.sheet) return; S.profileBack = S.screen; S.screen = 'profile'; Sfx.play('tap'); save(); render(); window.scrollTo(0, 0); },
     unprofile() { S.screen = S.profileBack || 'house'; S.profileBack = null; save(); render(); window.scrollTo(0, 0); },
     act5() { startAct5(); window.scrollTo(0, 0); },
