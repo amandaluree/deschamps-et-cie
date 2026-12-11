@@ -28,7 +28,7 @@ window.DC = (() => {
   // shown once per device, before anything else: an 18+ check, then how much of the evenings the player wants to see
   DC.AGE = {
     kicker: `Before you begin`,
-    title: `A Private Fitting`,
+    title: `A Private Fitting<small> Deschamps et Cie</small>`,
     text: `A story of a dressmaker's shop in Montmartre, 1893, and of what its owner does in the rooms upstairs after dark.
 
 It is a story for adults. It deals with sex work and with power between women: restraint, discipline and care, always chosen.`,
@@ -1943,9 +1943,11 @@ Vivienne sways toward the hand. Her breath comes short; under the thin cotton sh
 
 "Good," says Anouk, and Vivienne makes a sound she has plainly never heard herself make.
 
-Anouk keeps her there, praise by praise, her hand moving slow and sure down over the chemise, until Vivienne's thighs are shaking and she's whispering "please" to the hearthrug. "Look at me." She looks. "You're good," says Anouk, very low, and presses, and holds, and Vivienne comes undone on her knees, crying out, shuddering against Anouk's hand with her own still clasped obediently behind her, because she was told.
+Anouk keeps her there, praise by praise, until Vivienne is trembling all through and whispering "please" to the hearthrug, her hands still clasped obediently behind her, because she was told. "Look at me." She looks. "You're good," says Anouk, very low.
 
-Anouk holds her through it, and after. Vivienne's eyes are wet. She doesn't look away. She's never been told she was good at anything, Anouk thinks, in twelve years of being good at everything.` },
+Then she reaches past her and turns the lamp down, and the rest of the evening is theirs, and the fire's, and nobody else's.
+
+Much later, Anouk is still holding her. Vivienne's eyes are wet. She doesn't look away. She's never been told she was good at anything, Anouk thinks, in twelve years of being good at everything.` },
             { label: `"Of course you were," lightly, and go back to sewing`, text: `"Of course you were," says Anouk, and bites off a thread.
 
 Vivienne smiles, and nods, and goes back to tidying, a little smaller than before. "Enough for tonight, I think," she says after a while, and Anouk looks up and sees she's missed something.` },
@@ -2071,7 +2073,7 @@ She slips her free hand under the eiderdown, over the clean warm cotton, and str
 
 "Let me," says Anouk, very low, and Vivienne laughs, once, breathless, at hearing her own words.
 
-Anouk takes her time. Her hand goes lower over the chemise, slow and certain, never hurrying, and Vivienne, who has held herself up for nine years, lets go of it all at once: comes apart in long slow waves, the whole warm length of her shuddering inside Anouk's arm, a soft broken cry muffled in the pillow. Anouk holds her through every one, and through the last small aftershocks, and doesn't hurry the end.
+Anouk takes her time. Outside the rain comes on harder against the glass, and the fire settles in the grate, and Vivienne, who has held herself up for nine years, lets go of it all at once. What passes under the eiderdown after that is nobody's business but theirs.
 
 Afterwards Vivienne is boneless. She smiles with her eyes shut. "You sleep," says Anouk. "I'll keep watch."
 
@@ -2258,7 +2260,9 @@ The feather, slow. Then: "Your throat." Then: "Here, where the lace stops." Each
 
 "Please," she says, hoarse. "Tell me where."
 
-Anouk keeps her there a long while, at the very edge of it, until Hélène is trembling from her shoulders to her bare feet. Then she says, very low, "Here," and lays her whole warm palm over the chemise, low on Hélène's belly, and presses, and holds, and lets her have it. Hélène comes apart in the chair with her head thrown back and the silk singing taut at her wrists, and Anouk holds her through every shudder of it and doesn't let go.` },
+Anouk keeps her there a long while, at the very edge of it, until Hélène is trembling from her shoulders to her bare feet. Then she says, very low, "Here," and Hélène's breath stops, and Anouk reaches over and puts out the lamp.
+
+What the dark holds after that belongs to the two of them. Only the silk at Hélène's wrists knows how long it sang.` },
             { label: `Go further: colder water, a sharper contrast, something strong enough to get past the bracing`, text: `Anouk chills the cloth in the basin until her own fingers ache, and lays it at the nape of Hélène's neck. Hélène gasps and goes rigid in the chair, every muscle locked against it.
 
 "Enough," she says through her teeth. "That's just cold. I'm only waiting for it to be over."
@@ -2494,7 +2498,7 @@ Hélène's whole body answers. A long shiver goes through her from the wrist to 
 
 "Yes," says Anouk, very low, by her ear. "That's all there is. That's all you need. Let it."
 
-And Hélène does. With nothing but that one fingertip at her pulse and that voice in the dark, she comes apart: a long rising cry, the straps singing at wrists and ankles, shudder after shudder running through her, her eyes wet under the silk. Anouk keeps the finger exactly where it is, steady as a pin, and doesn't take it away until the last shiver has gone out of her and she lies open and gasping and still.
+And Hélène does. What that is, after a year of feeling nothing at all, isn't Anouk's to tell. She keeps the finger exactly where it is, steady as a pin, for as long as it takes, and when it's over Hélène lies open and gasping and still, her eyes wet under the silk.
 
 "There," says Anouk.` },
             { label: `She's asked; give her something at once: both your hands, flat and warm, on her shoulders`, text: `Both hands, flat and warm, on her shoulders: generous, immediate.
@@ -2813,11 +2817,11 @@ A pause. Then Clémence's back sinks under her heels, an inch, and stays. A shiv
 
 Anouk turns a page. Then she leans, without looking down, and lays one hand on the back of Clémence's bare thigh, the way you'd rest a hand on the arm of a chair. "Still," she says. "Furniture doesn't move."
 
-Clémence doesn't move. It costs her everything. Anouk reads on, and her hand travels, unhurried, up under the hem of the chemise, and stays, and Clémence holds level under the weight of her feet, her fingers knotted in the blanket and her breath breaking against it.
+Clémence doesn't move. It costs her everything. Anouk reads on, and her hand stays where it is, heavy and warm, and Clémence holds level under the weight of her feet, her fingers knotted in the blanket and her breath breaking against it.
 
-"Just as you are," says Anouk, low, to the page, and keeps her there, and keeps her there, until being still is the hardest thing Clémence has ever done. Then: "Now." And Clémence comes apart without moving at all, shuddering in place, a long broken sound going into the wool, while Anouk's feet hold her down and level through every wave of it.
+"Just as you are," says Anouk, low, to the page, and keeps her there, and keeps her there, until being still is the hardest thing Clémence has ever done. Then she closes the book on her finger and sets it aside, and for a while there is no more reading.
 
-Afterwards Anouk can feel, through her stockinged feet, that she's crying a little, quite silently. She turns a page. She doesn't say it a third time. Once, repeated, was exactly enough.` },
+Afterwards, the book open again, Anouk can feel, through her stockinged feet, that she's crying a little, quite silently. She turns a page. She doesn't say it a third time. Once, repeated, was exactly enough.` },
             { label: `Put the book down and talk to her about it: what she felt when she heard it, and why`, text: `Anouk puts the book down and takes her feet away and leans forward. "What did you feel," she asks, "when I said it?"
 
 Clémence comes up onto her hands, and thinks, and starts, carefully, to explain. By the third sentence she's a notary's wife at a dinner party, being interesting.
@@ -2899,9 +2903,9 @@ Then the clock on the mantel strikes the quarter past ten, and the shape under t
 
 The head under the shawl goes still. Then, slowly, it settles back down onto the velvet, and the shape of her softens all along its length under the wool.
 
-At twenty-five to, Anouk blots the page and crosses the room and kneels by the corner. She doesn't lift the shawl. She lays one hand flat on the wool between Clémence's shoulders, and slides the other under its edge, under the hem of the chemise, onto warm skin. "Don't move," she says. "Things that are put away keep still."
+At twenty-five to, Anouk blots the page and crosses the room and kneels by the corner. She doesn't lift the shawl. She lays one hand flat on the wool between Clémence's shoulders, and keeps it there, warm and heavy. "Don't move," she says. "Things that are put away keep still."
 
-Clémence keeps still. Anouk can feel what it costs: the breath hitching under her palm, a long tremble starting in her thighs, small sounds lost in the velvet. Anouk takes her time over it, all of it, since she's the only one who knows how much there is, and brings her up slowly, and holds her at the very top, folded and hidden and shaking, until Clémence is whispering please into the cushion with every breath. "Yes," says Anouk. "Now." And Clémence comes undone under the grey wool, in her place, with Anouk's hand pressing her steady through every shudder, and never once lifts her head.
+Clémence keeps still. Anouk can feel what it costs: the breath hitching under her palm, a long tremble starting all down the length of her, small sounds lost in the velvet. "Yes," says Anouk. "Good. Keep still." And since she's the only one who knows what time it is, she decides the quarter-hour that's left belongs to Clémence. What happens in it stays under the grey wool, and Clémence never once lifts her head.
 
 At a quarter to exactly, she's breathing like someone asleep, though Anouk is fairly sure she isn't.` },
             { label: `Stop the clock on the mantel, so there's nothing to hear and nothing to count`, text: `Anouk gets up and opens the clock's glass and stills the pendulum with her finger. The room goes quiet.
@@ -3234,17 +3238,17 @@ Berthe sits. Her knees give a little on the way down. Anouk unpins her collar fo
 
 "When your body asks before you do," says Anouk, "the answer is always yes. That's the one rule here you don't have to learn. I'll keep it for you."
 
-She lays her palm on that bare throat, and lets it slide, slowly, down over the cotton, and rest there, over the hard rise and fall. Berthe makes a sound she has plainly never made in her life. Her hands grip the arms of the chair. Her knees part a little under the grey skirt, and she goes scarlet at it, and doesn't close them.
+She lays her palm on that bare throat, and leaves it there, warm, over the beating. Berthe makes a sound she has plainly never made in her life. Her hands grip the arms of the chair. Her knees part a little under the grey skirt, and she goes scarlet at it, and doesn't close them.
 
 "May I—" she says, and can't finish. "Mistress. May I—"
 
 "Ask properly."
 
-Anouk's hand goes lower, over the wool, and presses, and Berthe arches up off the chair to meet it, and has to begin the question three times before she gets it out whole, her voice breaking on every word. "May I, please. Please. May I."
+Anouk's thumb moves once along the line of her jaw, and no further, and Berthe arches up off the chair toward it, and has to begin the question three times before she gets it out whole, her voice breaking on every word. "May I, please. Please. May I."
 
 Anouk keeps her there for one long breath more, until she is shaking from her shoulders to the toes of her buttoned boots, straining toward the hand and not taking a thing without leave. Then, very low, "Yes."
 
-And Berthe comes apart at the word, as if it were the only thing she had been waiting for all her life: crying out, her head thrown back, her fingers white on the chair arms, shuddering again and again under Anouk's steady hand, which stays exactly where it is until the very last of it.` },
+And at the word Berthe's whole body answers, as if it were the only thing she had been waiting for all her life. Anouk reaches out and draws the curtain the rest of the way across the window. What Berthe was given leave for stays in that room.` },
             { label: `"No. Not yet." Keep the protocol strict a little longer; it's what she came for`, read: 'stop', text: `"Not yet," says Anouk.
 
 Berthe nods, and stands straighter, and sways again, worse. Her hand goes out for the back of the chair and misses.
@@ -3334,15 +3338,15 @@ Berthe looks at the locked book for a long time. "Nobody's ever kept anything of
 
 Anouk comes round the table, and stands behind her chair, and unhooks her collar, and the bodice hooks beneath it, one by one. "Keep your hands folded," she says. "Exactly so. Don't help."
 
-Berthe keeps them folded. Anouk's hand lies at her bared throat and then goes down, slow, over the cotton and the busk of the stays, and comes to rest over her hands, and through them, through the wool, presses, and holds. Berthe's head goes back against Anouk's skirts. She breathes in sharply, and again, and her knees come apart a little under the grey skirt, and she doesn't ask whether they may.
+Berthe keeps them folded. Anouk's hand lies at her bared throat, and stays there, warm and certain, and the other comes to rest over her folded hands, and holds them still. Berthe's head goes back against Anouk's skirts. She breathes in sharply, and again, and her knees come apart a little under the grey skirt, and she doesn't ask whether they may.
 
 "You came to be marked," says Anouk, very low, and doesn't let up, and doesn't hurry. "You won't be. You'll be kept. Like this. As you are."
 
-Berthe is trembling all through now, straining up into the pressure, her spectacles askew, a pin sliding loose from her hair. "Mistress. May I—"
+Berthe is trembling all through now, straining up into Anouk's hands, her spectacles askew, a pin sliding loose from her hair. "Mistress. May I—"
 
 "You needn't ask. Not tonight." Anouk bends to her ear. "Let it fall."
 
-And Berthe does: all at once, with a long broken cry she makes no attempt to tidy, arching in the chair, coming apart against the steady hand with her own hands still folded under it, exactly as she was told, and shaking, and shaking, until Anouk feels the last of it go out of her and holds her a long while after, the way you'd hold a page down to let the ink dry.` },
+And Berthe does: all at once, with a long broken sound she makes no attempt to tidy. What follows isn't written down anywhere, not even in the violet book. Afterwards Anouk holds her a long while, the way you'd hold a page down to let the ink dry.` },
             { label: `Write "Good" across it, in red, with a flourish, the way she'd mark a copybook`, read: 'stop', text: `Anouk takes the red ink, and with a flourish writes <em>Très bien</em> across the top, the way you'd mark a girl's best copybook.
 
 Berthe sees the red on her page, and goes white to the lips.
@@ -3597,7 +3601,7 @@ After the third Anouk doesn't let her up. She rests her palm where the heat is, 
 
 "Then hold the chair leg, and don't let go."
 
-Her hand moves, slow, over the warm cotton and then under it, sure as a hand that knows a seam by touch. Margot tries to be quiet and can't; tries to hold still and can't do that either. Anouk keeps her steady with the other hand flat between her shoulder blades and murmurs, "Good. Just like that," until Margot shudders along the whole length of her and cries out into the rug and comes apart, her hands still locked exactly where they were put.
+Anouk keeps her steady with a hand flat between her shoulder blades and murmurs, "Good. Just like that." What she gives her then, across her knee on the hearthrug, is between the two of them. Only the rug hears Margot cry out, and her hands never once leave the chair leg.
 
 Anouk holds her there until the last tremor has gone, and smooths the petticoats down.
 
@@ -3757,9 +3761,9 @@ Margot sits. It's harder for her than any count, Anouk can see that. Her breath 
 
 "Yes, Mistress." A whisper.
 
-Anouk kneels and draws her skirt back over her knees, slow, the way she'd turn back a hem on the form, and lays a warm hand on her thigh above the stocking, and waits until Margot stops bracing for a blow that isn't coming. Then she gives her the rest of it, unhurried, with nothing owed: her hand under the petticoats and her voice saying "Good," and "Good," and "That's it, let it be good," until Margot is arching on the seat with her knuckles white at its edge and her head thrown back, and comes apart with a cry like something let out of a cage.
+Anouk kneels and draws her skirt back over her knees, slow, the way she'd turn back a hem on the form, and lays a warm hand on her knee, and waits until Margot stops bracing for a blow that isn't coming. Then she gives her the rest of it, unhurried, with nothing owed: her voice saying "Good," and "Good," and "That's it, let it be good," and the lamp turned low, and the door locked. What Margot is given in that half hour, she never has to pay for.
 
-Afterwards Anouk sets the petticoats straight and stays kneeling, her hands over Margot's. "I'm here," she says. "It's still good. It'll still be good tomorrow."` },
+Afterwards Anouk sets her skirt straight and stays kneeling, her hands over Margot's. "I'm here," she says. "It's still good. It'll still be good tomorrow."` },
             { label: `Let her spoil something, and then give her the five she seems to want`, text: `Anouk lets her. Margot snips the corner off the faille, deliberately, and looks up, and Anouk sets the terms and places her over her knee.
 
 At two she says, "Enough. Enough. I don't want it. I don't know what I want."
@@ -4109,7 +4113,7 @@ Somewhere past two hundred Adèle begins to cry, quietly, without moving her han
 
 At two hundred and fifty Anouk gets up, still counting, and stands close in front of her, near enough to feel and not touching. "Hands where they are."
 
-At two hundred and seventy she lays her palm flat over the chemise, low on Adèle's belly, and holds it there, warm and still, and keeps counting, and keeps looking. Adèle's breath breaks. She sways into the hand, and can see herself being watched, and can't look away, and that is what undoes her. At two hundred and ninety Anouk presses, and says, very low, "Let me see it." Adèle comes apart where she stands, open-handed, shaking, crying out with her face in full view, and Anouk holds her up by that one hand and doesn't look away from any of it.
+At two hundred and seventy she lays her palm against Adèle's cheek, warm and still, and keeps counting, and keeps looking. Adèle's breath breaks. She sways into the hand, and can see herself being watched, and can't look away, and that is what undoes her. At two hundred and ninety Anouk says, very low, "Let me see it," and Adèle lets her: shaking, open-handed, every guarded thing in her given up to be looked at, and Anouk doesn't look away from any of it.
 
 "Three hundred." Adèle is still standing, just, plain and wet-faced and entirely seen, and something in her shoulders has let go that Anouk didn't know was holding.` },
             { label: `Give her one small correction, since she asks for one`, text: `"Your left shoulder is a little high."
@@ -4202,9 +4206,9 @@ Then the tremor comes back. Not nerves: her whole body, knees and all. Her eyes 
 
 Adèle's knees go. Only a little: the soft bend of a girl who has stopped standing to attention. She hangs there, held from above and steadied from behind, and the shaking changes. It stops being fear and goes warm and slow, and her head falls back, and she pulls once against the line, only to feel it hold her.
 
-Anouk lets her palm travel, slowly, from between the shoulder blades round over the damp cotton, to rest low on Adèle's belly, and holds her there, between the line and the hand. "Nothing to hold. Only this."
+Anouk lets her palm rest there, warm and heavy, and holds her between the line and the hand. "Nothing to hold. Only this."
 
-Adèle strains up into the stretch, arching, and Anouk keeps her there, unhurried, until she's trembling at the very top of it and saying please with no breath behind it. "Now," says Anouk, and presses, and Adèle comes apart hanging from the line, crying out, shuddering from her wrists to her bare heels, all that held strength let go at once. Anouk holds her through every wave of it.
+Adèle strains up into the stretch, arching, and Anouk keeps her there, unhurried, until she's trembling at the very top of it and saying please with no breath behind it. "Now," says Anouk. What comes after, hanging from the line in the lamplight with all that held strength let go at once, is Adèle's, and Anouk's, and the room's.
 
 Afterwards she hangs there, loose as wet silk, and starts to laugh and cry at once.
 
@@ -4474,13 +4478,13 @@ Hortense is laughing so hard she can barely point. One strap of her chemise has 
 
 "Where am I?" Wrong. The forfeit again. Wrong eleven times more, and by the end she's lying on her back on the chaise, helpless, breathless, laughing at the ceiling she can't see.
 
-"New rule," says Anouk, low and close in front of her, so she can hear exactly where the voice is. "I'll keep talking. But you'll tell me where I am." A fingertip at the inside of her wrist. "Wrist," gasps Hortense, laughing. The hollow of her throat. "Throat." Along the bare top of her shoulder, where the strap has gone. "Shoulder." The laughing thins out. The lace at her breast, lightly, through the cotton, and her breath stops altogether. "There," she whispers.
+"New rule," says Anouk, low and close in front of her, so she can hear exactly where the voice is. "I'll keep talking. But you'll tell me where I am." A fingertip at the inside of her wrist. "Wrist," gasps Hortense, laughing. The hollow of her throat. "Throat." Along the bare top of her shoulder, where the strap has gone. "Shoulder." The laughing thins out. The edge of the lace at her collarbone, lightly, and her breath stops altogether. "There," she whispers.
 
-It isn't funny now. Anouk's hand goes slowly down over the chemise, over the stays, and under the hem of the petticoat to the stockinged knee, and up. Hortense's hands clench, and stay put. "Please," she says, very small, and then not small at all: "Please, oh, please, I'll guess properly, I'll—"
+It isn't funny now. Anouk's fingertip rests in the hollow of her throat, and stays. Hortense's hands clench, and stay put. "Please," she says, very small, and then not small at all: "Please, oh, please, I'll guess properly, I'll—"
 
 "Hush. You needn't guess. You know where I am."
 
-She does. Anouk keeps her there, slow, unhurried, while the girl arches up off the chaise and trembles and begs in three languages, and then gives her all of it. Hortense comes undone with a cry she has never let out in any room in Paris, and Anouk holds her through it, one hand flat on her racing heart, until the shaking eases. Then, with her eyes still shut tight in the dark, Hortense begins helplessly to laugh.` },
+She does. And what Anouk gives her then, on the chaise in the dark, Hortense will never be able to describe in any of her three languages, and doesn't try. Afterwards, with one of Anouk's hands flat on her racing heart and her eyes still shut tight in the dark, she begins helplessly to laugh.` },
             { label: `Let her win one, so she doesn't lose heart`, text: `Anouk lets a board creak under her foot, on purpose, by the fire. Hortense points straight at her.
 
 "Enough," she says, and her laugh goes thin. "You let me. I could hear you let me. I'm let win at everything. I didn't come here to be let."
@@ -4645,11 +4649,11 @@ Now she isn't laughing. She's on the stool in front of Anouk's chair, her hair h
 
 Anouk makes her wait. A long breath. Another. Then she bends, and kisses her: slowly, deliberately, exactly as long as Anouk chooses. Hortense makes a small sound and holds absolutely still, her hands locked behind her.
 
-Anouk doesn't stop there. She keeps the kiss, and lays one hand at the girl's bare throat, and lets it travel, unhurried, down over the cotton, over the fast rise and fall of her, and lower, and stays. Hortense gasps against her mouth. The cuffs jerk taut behind her; her back arches; her bare toes curl on the hearthrug.
+Anouk doesn't stop there. She keeps the kiss, and lays one hand at the girl's bare throat, and keeps it there. Hortense gasps against her mouth. The cuffs jerk taut behind her; her back arches; her bare toes curl on the hearthrug.
 
-"Please," she breathes, and it isn't a joke, and it isn't a speech, and Anouk doesn't make her ask again. This one she simply gives. She holds her at the edge only as long as it takes Hortense to stop thinking altogether, and then takes her over it, and Hortense comes apart on the stool in the firelight with a long, broken cry into Anouk's mouth, shaking, straining, her hands still locked obediently behind her.
+"Please," she breathes, and it isn't a joke, and it isn't a speech, and Anouk doesn't make her ask again. This one she simply gives. She reaches out without looking and turns the lamp down to nothing, and for a long while the only sounds in the room are the fire and Hortense, who for once has nothing clever to say, her hands still locked obediently behind her.
 
-Anouk ends it, and straightens, and sits back in her chair, composed.
+Afterwards Anouk straightens, and sits back in her chair, composed.
 
 "Asked properly," she says. "Three times, at least."
 
@@ -4660,11 +4664,11 @@ Hortense does it at once, gripping her own elbows behind her back.
 
 Anouk makes her wait. A long breath. Another. Then she bends, and kisses her: slowly, deliberately, exactly as long as Anouk chooses. Hortense makes a small sound and holds absolutely still, her hands clamped behind her.
 
-Anouk doesn't stop there. She keeps the kiss, and lays one hand at the girl's bare throat, and lets it travel, unhurried, down over the cotton, over the fast rise and fall of her, and lower, and stays. Hortense gasps against her mouth. Her fingers dig into her own elbows; her back arches; her bare toes curl on the hearthrug.
+Anouk doesn't stop there. She keeps the kiss, and lays one hand at the girl's bare throat, and keeps it there. Hortense gasps against her mouth. Her fingers dig into her own elbows; her back arches; her bare toes curl on the hearthrug.
 
-"Please," she breathes, and it isn't a joke, and it isn't a speech, and Anouk doesn't make her ask again. This one she simply gives. She holds her at the edge only as long as it takes Hortense to stop thinking altogether, and then takes her over it, and Hortense comes apart on the stool in the firelight with a long, broken cry into Anouk's mouth, shaking, straining, still gripping her elbows behind her as if her life depended on it.
+"Please," she breathes, and it isn't a joke, and it isn't a speech, and Anouk doesn't make her ask again. This one she simply gives. She reaches out without looking and turns the lamp down to nothing, and for a long while the only sounds in the room are the fire and Hortense, who for once has nothing clever to say, still gripping her elbows behind her as if her life depended on it.
 
-Anouk ends it, and straightens, and sits back in her chair, composed.
+Afterwards Anouk straightens, and sits back in her chair, composed.
 
 "Asked properly," she says. "Three times, at least."
 
