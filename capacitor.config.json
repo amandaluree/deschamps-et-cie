@@ -1,6 +1,6 @@
 {
-  "appId": "com.deschampsetcie.game",
-  "appName": "Deschamps et Cie",
+  "appId": "com.aprivatefitting.game",
+  "appName": "A Private Fitting",
   "webDir": "www",
   "backgroundColor": "#F5EDDE",
   "android": {

@@ -28,7 +28,7 @@ window.DC = (() => {
   // shown once per device, before anything else: an 18+ check, then how much of the evenings the player wants to see
   DC.AGE = {
     kicker: `Before you begin`,
-    title: `Deschamps et Cie`,
+    title: `A Private Fitting`,
     text: `A story of a dressmaker's shop in Montmartre, 1893, and of what its owner does in the rooms upstairs after dark.
 
 It is a story for adults. It deals with sex work and with power between women: restraint, discipline and care, always chosen.`,

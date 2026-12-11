@@ -2,7 +2,7 @@
   "name": "deschamps-et-cie",
   "version": "1.0.0",
   "private": true,
-  "description": "Deschamps et Cie: a dressmaker's shop in Montmartre, 1893.",
+  "description": "A Private Fitting: a dressmaker's shop in Montmartre, 1893.",
   "scripts": {
     "serve": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",

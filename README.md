@@ -1,4 +1,4 @@
-# Deschamps et Cie
+# A Private Fitting
 
 A story game set in Montmartre, 1893 to 1895, from the novel *A Private Fitting*. For adults.
 
