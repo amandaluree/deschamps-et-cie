@@ -414,7 +414,14 @@
     });
   }
   // what a finished garment fetches, given how well she made it
+  // after the ledger, if a wedding dress went out this week
+  function weddingScene() {
+    if (!S.wed) return; const W = A2.WEDDING, how = S.wed; S.wed = null;
+    if (how === 'fine') S.a2.rep += W.rep;
+    S.sheet = { kind: 'result', title: W.title, portrait: W.portrait, text: W.text + '\n\n' + W[how] };
+  }
   function made(o) {
+    if (o.garment === 'wedding') { const q = o.q && o.q.length ? o.q.reduce((a, b) => a + b, 0) / o.q.length : null; S.wed = q == null ? 'fair' : q >= 0.85 ? 'fine' : q < 0.35 ? 'poor' : 'fair'; }
     if (!o.q || !o.q.length) return { price: o.price, note: '', rep: 0 };
     const q = o.q.reduce((a, b) => a + b, 0) / o.q.length;
     return { price: Math.round(o.price * (1 + A2.CRAFT_BONUS * q)), note: q >= 0.85 ? A2.CRAFT_NOTE.fine : q < 0.35 ? A2.CRAFT_NOTE.poor : '', rep: q >= 0.85 ? 1 : q < 0.35 ? -1 : 0 };
@@ -489,7 +496,7 @@
     S.fatigue = a.late ? clamp(S.fatigue + a.late, 0, D.FATIGUE_MAX) : clamp(S.fatigue - 1, 0, D.FATIGUE_MAX);
     a.rep = Math.max(0, a.rep);
     a.summary = { week: a.week, lines };
-    S.sheet = null; S.screen = 'ledger';
+    S.sheet = null; S.screen = 'ledger'; weddingScene();
     Sfx.play('night'); save(); render();
   }
   function nextWeek() {
@@ -756,7 +763,7 @@
     if (S.fatigue >= D.FATIGUE_MAX) a.eat = true;
     S.a2.rep = clamp(S.a2.rep, 0, K().REP_CAP);
     a.summary = { label: fmt4(), lines, last: a.cw >= C.weeks };
-    S.sheet = null; S.screen = 'ledger'; Sfx.play('night'); save(); render();
+    S.sheet = null; S.screen = 'ledger'; weddingScene(); Sfx.play('night'); save(); render();
   }
   function nextWeek4() {
     const a = S.a4;

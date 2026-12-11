@@ -397,6 +397,24 @@ Anouk has done harder sums than these. She has never done them with her own name
   A2.CRAFT_CLOTH = { costume: 'brocade', mourning: 'crepe', alteration: 'none' };   // what's on the table when it isn't the garment's bolt
   A2.CRAFT_BONUS = 0.2;      // a perfectly made garment fetches up to a fifth more
   A2.CRAFT_SAVE = 0.85;      // a layout this tight saves cloth (a length back in the cellar; in Acts IV-V, 40% of the cloth money)
+  // the scene after the wedding dress is delivered; the ending depends on how well she made it
+  A2.WEDDING = {
+    title: `The wedding`,
+    portrait: null,
+    text: `On Saturday the baker's daughter comes for the dress before it is light, with her mother, two aunts, and a basket of brioche still warm from the oven, as if the dress needed paying for twice.
+
+Anouk dresses her in the fitting room: the petticoats, then the bodice, then forty-one covered buttons up the back, one at a time. Nobody speaks. Even the aunts have stopped arguing. When the last button is done, the girl turns to the long glass and puts her hand flat over her mouth.
+
+At eleven the bells of Saint-Pierre begin, up the hill. Anouk doesn't go. She stands in the shop doorway beside Rosa and listens to them ring, and thinks of her seams going up the aisle without her.`,
+    fine: `That afternoon the baker's wife comes down the street with a slab of wedding cake wrapped in a napkin, and tells the whole queue at the dairy who made the dress.
+
+<em>Reputation +2. Brides talk to brides.</em>`,
+    fair: `That evening a slab of wedding cake arrives, wrapped in a napkin, with the mother's thanks. Rosa eats it standing up at the counter, and says it's dry.`,
+    poor: `At midnight Rosa had let down the hem by lamplight, where it pulled. Nobody in the church will have noticed.
+
+Anouk noticed.`,
+    rep: 2,
+  };
   A2.CRAFT_NOTE = { fine: ', beautifully made', poor: ', and she noticed the seams' };   // weeks until an order is wanted, picked at random
 
   // events: once each, at most one a week, at the start of the week. Needs may use week:n.
