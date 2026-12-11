@@ -205,10 +205,13 @@
   // An evening upstairs: arrival and the first read (beat 0), the second read (beat 2), afterwards (beat 3).
   // A "stop" goes straight to afterwards, and the same evening comes round again another week.
   // the age setting: 'full' (18+), 'fade' (the door closes), or null (not asked yet)
-  const AGE_KEY = 'dc-age-v1';
-  const ageMode = () => localStorage.getItem(AGE_KEY);
-  const faded = () => ageMode() !== 'full';
-  let ageConfirm = false;
+  const ADULT_KEY = 'dc-adult-v1', HEAT_KEY = 'dc-heat-v1';
+  (() => { const old = localStorage.getItem('dc-age-v1');   // the first version of the gate
+    if (old) { localStorage.setItem(ADULT_KEY, '1'); if (!localStorage.getItem(HEAT_KEY)) localStorage.setItem(HEAT_KEY, old); localStorage.removeItem('dc-age-v1'); } })();
+  const adult = () => localStorage.getItem(ADULT_KEY) === '1';
+  const heat = () => localStorage.getItem(HEAT_KEY);
+  const faded = () => heat() === 'fade';
+  let notYet = false;
   function eveningIndex(cid) {
     const c = S.a3.clients[cid], p = c.path || 0, n = A3.PATHS[cid].evenings.length;
     return p < n ? p : 2 + ((p - n) % (n - 2));
@@ -998,7 +1001,7 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
       ${S.a3 ? `<h2 class="sign">Upstairs</h2>
         ${women.length ? `<ul class="p-people p-women">${women.map(([id, c]) => `<li>${(c.bond || 0) >= 10 && pairOk(id) ? `<div class="portrait sm pair" style="background-image:url(art/scenes/pair-${id}.jpg)" aria-hidden="true"></div>` : portrait(id, 'sm')}<div><b><span class="sym">${c.symbol || '·'}</span> ${A3.CLIENTS[id].name}</b><p>${c.stage === 'gone' ? P.gone : (faded() ? (P.women[id] || '').replace(/^Comes [^.]*\.\s*/, '') : P.women[id] || '')}${c.nights ? ` <em>${c.nights} evening${c.nights > 1 ? 's' : ''}.</em>` : ''}</p></div></li>`).join('')}</ul>` : `<p class="facts">Nobody has climbed the side stair yet.</p>`}
         ${rules.length ? `<div class="kicker">Her terms, as she's learned them</div><ul class="p-facts p-terms">${rules.map(r => `<li>${A3.RULES[r]}</li>`).join('')}</ul>` : ''}` : ''}
-      <div class="actions"><button class="btn ghost" data-act="agetoggle">${faded() ? (ageConfirm ? 'Tap again: I confirm I\'m 18 or older' : 'Evenings upstairs: door closed') : 'Evenings upstairs: the full story'}</button>${S.a2 ? `<button class="btn ghost" data-act="crafttoggle">Making garments herself: ${window.Craft && Craft.on ? 'on' : 'off'}</button>` : ''}<button class="btn primary" data-act="unprofile">Back</button></div>
+      <div class="actions"><button class="btn ghost" data-act="heattoggle">${D.HEAT.toggle[faded() ? 'fade' : 'full']}</button>${S.a2 ? `<button class="btn ghost" data-act="crafttoggle">Making garments herself: ${window.Craft && Craft.on ? 'on' : 'off'}</button>` : ''}<button class="btn primary" data-act="unprofile">Back</button></div>
     </section>`;
   }
 
@@ -1013,14 +1016,18 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
   function render() {
     const scr = S.screen;
     let html = '';
-    if (!ageMode()) {
-      const A = D.AGE;
+    if (!adult() || !heat()) {
+      const A = D.AGE, H = D.HEAT;
+      const body = !adult()
+        ? (notYet ? `<div class="kicker">${A.kicker}</div><h1>${A.title}</h1>${paras(A.notYet)}<button class="btn ghost" data-act="ageback">${A.back}</button>`
+          : `<div class="kicker">${A.kicker}</div><h1>${A.title}</h1>${paras(A.text)}
+            <button class="btn primary" data-act="adult">${A.adult}</button><button class="btn ghost" data-act="minor">${A.minor}</button>`)
+        : `<div class="kicker">${H.kicker}</div><h1>${H.title}</h1>${paras(H.text)}
+          ${['full', 'fade'].map((k, i) => `<button class="btn ${i ? 'ghost' : 'primary'} heat-btn" data-act="heat" data-mode="${k}"><b>${H[k].label}</b><span>${H[k].text}</span></button>`).join('')}
+          <p class="facts">${H.note}</p>`;
       $screen.innerHTML = `<section class="intro age-gate">
         <div class="scene" style="background-image:url(art/scenes/${D.INTRO[0].art}.jpg)"><div class="scene-fade"></div></div>
-        <div class="intro-body"><div class="kicker">${A.kicker}</div><h1>${A.title}</h1>${paras(A.text)}
-        <button class="btn primary" data-act="age" data-mode="full">${A.adult}</button>
-        <button class="btn ghost" data-act="age" data-mode="fade">${A.minor}</button>
-        <p class="facts">${A.note}</p></div></section>`;
+        <div class="intro-body">${body}</div></section>`;
       $sheet.hidden = true; return;
     }
     if (scr === 'intro') {
@@ -1279,13 +1286,11 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
     nextweek() { if (S.a4) nextWeek4(); else if (S.a3) nextWeek3(); else nextWeek(); window.scrollTo(0, 0); },
     act4() { startAct4(); window.scrollTo(0, 0); },
     eat() { eatMeal(); },
-    age(el) { localStorage.setItem(AGE_KEY, el.dataset.mode); Sfx.play('tap'); render(); window.scrollTo(0, 0); },
-    agetoggle() {
-      if (!faded()) { localStorage.setItem(AGE_KEY, 'fade'); ageConfirm = false; toast('The door closes on the evenings.'); }
-      else if (!ageConfirm) { ageConfirm = true; }
-      else { localStorage.setItem(AGE_KEY, 'full'); ageConfirm = false; toast('The full story.'); }
-      render();
-    },
+    adult() { localStorage.setItem(ADULT_KEY, '1'); Sfx.play('tap'); render(); window.scrollTo(0, 0); },
+    minor() { notYet = true; render(); },
+    ageback() { notYet = false; render(); },
+    heat(el) { localStorage.setItem(HEAT_KEY, el.dataset.mode); Sfx.play('tap'); render(); window.scrollTo(0, 0); },
+    heattoggle() { const k = faded() ? 'full' : 'fade'; localStorage.setItem(HEAT_KEY, k); toast(D.HEAT.toast[k]); render(); },
     crafttoggle() { if (!window.Craft) return; Craft.set(!Craft.on); toast(Craft.on ? 'She makes them herself: cutting, pinning, sewing.' : 'One tap an order: the girls do the rest.'); render(); },
     profile() { if (S.sheet) return; S.profileBack = S.screen; S.screen = 'profile'; Sfx.play('tap'); save(); render(); window.scrollTo(0, 0); },
     unprofile() { S.screen = S.profileBack || 'house'; S.profileBack = null; save(); render(); window.scrollTo(0, 0); },

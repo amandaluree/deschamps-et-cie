@@ -25,16 +25,29 @@ window.DC = (() => {
   DC.HANDS = { anouk: 6, rosa: 2, linen: 1 };   // hands per day; fatigue takes one each
   DC.FATIGUE_MAX = 4;
   // shown once, before anything else; the choice is kept on the device, apart from the save
+  // shown once per device, before anything else: an 18+ check, then how much of the evenings the player wants to see
   DC.AGE = {
     kicker: `Before you begin`,
     title: `Deschamps et Cie`,
     text: `A story of a dressmaker's shop in Montmartre, 1893, and of what its owner does in the rooms upstairs after dark.
 
-It is a story for adults. It deals with sex work and with power between women: restraint, discipline and care, always chosen, never explicit.`,
-    adult: `I'm 18 or older: the full story`,
-    minor: `I'm under 18: close the door on the evenings`,
-    note: `Under 18, the evenings upstairs fade to black: you'll see each woman arrive and leave, and nothing in between. You can change this later on Anouk's page.`,
+It is a story for adults. It deals with sex work and with power between women: restraint, discipline and care, always chosen.`,
+    adult: `I'm 18 or older`,
+    minor: `I'm under 18`,
+    notYet: `Then this story isn't for you yet. It will keep.`,
+    back: `Back`,
   };
+  DC.HEAT = {
+    kicker: `One more thing`,
+    title: `How much do you want to see?`,
+    text: `The evenings upstairs are the heart of this story. You choose how much of them you see. Sexy &amp; Spicy shows the full scenes; Sweet &amp; Sensual keeps the romance and closes the door.`,
+    full: { label: `Sexy &amp; Spicy`, text: `Every evening as it happens: what each woman asks for, how Anouk reads her, what she gives, and the care afterwards. Suggestive, never explicit.` },
+    fade: { label: `Sweet &amp; Sensual`, text: `Each woman arrives, and afterwards there is tea and a goodbye. What happens in between stays behind the door.` },
+    note: `You can change this whenever you like, on Anouk's page.`,
+    toggle: { full: `Evenings upstairs: Sexy &amp; Spicy`, fade: `Evenings upstairs: Sweet &amp; Sensual` },
+    toast: { full: `Sexy & Spicy, from now on.`, fade: `Sweet & Sensual, from now on.` },
+  };
+
 
   // ---------------------------------------------------------------- the intro: The Machines
   DC.INTRO = [

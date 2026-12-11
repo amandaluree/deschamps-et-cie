@@ -323,3 +323,6 @@ body.crafting { overflow: hidden; }
 /* the age gate */
 .age-gate .btn + .btn { margin-top: .6rem; }
 .age-gate .facts { margin-top: 1rem; }
+.heat-btn { text-align: left; }
+.heat-btn b { display: block; font-size: 1.05rem; margin-bottom: .2rem; }
+.heat-btn span { display: block; font-weight: 400; font-size: .85rem; line-height: 1.4; opacity: .9; }
