@@ -572,7 +572,7 @@
         <div class="purse${S.francs < 0 ? ' neg' : ''}" aria-label="${S.francs} francs">${icon('coin', 'coin')}${S.francs}<small>fr</small></div></div>
         <div class="hud-row"><div class="handbar" aria-label="${S.hands} of ${S.handsMax} evening hands left"><b style="width:${pct}%"></b><span>${S.hands} / ${S.handsMax} evening hands</span></div>
         ${S.fatigue >= 2 ? `<span class="tired">${S.fatigue >= 3 ? 'Exhausted' : 'Tired'}</span>` : ''}${S.hunger >= 2 ? `<button class="tired hungry" data-act="eat" aria-label="Hungry: tap to eat">Hungry</button>` : ''}
-        <span class="hud-tools"><button class="icon-btn aa" data-act="textsize" aria-label="Text size">Aa</button><button class="icon-btn" data-act="mute" aria-label="${Sfx.on ? 'Mute sounds' : 'Turn sounds on'}">${icon(Sfx.on ? 'bell' : 'bell-off')}</button></span></div>
+        <span class="hud-tools"><button class="icon-btn aa" data-act="textsize" aria-label="Text size">Aa</button><button class="icon-btn" data-act="mute" aria-label="${Sfx.on ? (window.Music && Music.on ? 'Turn music off' : 'Turn all sound off') : 'Turn sound and music on'}">${icon(Sfx.on ? 'bell' : 'bell-off')}</button></span></div>
       </header>
       <section class="house">
         <h2 class="sign">Upstairs</h2>
@@ -840,7 +840,7 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
         <div class="hud-row"><div><div class="date">${fmt4()}</div><div class="sub">${C.title} · ${rentTxt} · reputation ${S.a2.rep}</div></div>
         <div class="purse${S.francs < 0 ? ' neg' : ''}" aria-label="${S.francs} francs">${icon('coin', 'coin')}${S.francs}<small>fr</small></div></div>
         <div class="hud-row">${pips}${S.fatigue >= 2 ? `<span class="tired">${S.fatigue >= 3 ? 'Exhausted' : 'Tired'}</span>` : ''}${S.hunger >= 2 ? `<button class="tired hungry" data-act="eat" aria-label="Hungry: tap to eat">Hungry</button>` : ''}
-        <span class="hud-tools"><button class="icon-btn aa" data-act="textsize" aria-label="Text size">Aa</button><button class="icon-btn" data-act="mute" aria-label="${Sfx.on ? 'Mute sounds' : 'Turn sounds on'}">${icon(Sfx.on ? 'bell' : 'bell-off')}</button></span></div>
+        <span class="hud-tools"><button class="icon-btn aa" data-act="textsize" aria-label="Text size">Aa</button><button class="icon-btn" data-act="mute" aria-label="${Sfx.on ? (window.Music && Music.on ? 'Turn music off' : 'Turn all sound off') : 'Turn sound and music on'}">${icon(Sfx.on ? 'bell' : 'bell-off')}</button></span></div>
       </header>
       <section class="house shop">
         <h2 class="sign">Downstairs</h2>
@@ -899,7 +899,7 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
       <div class="hud-row">
         <div class="hands" aria-label="${S.hands} of ${S.handsMax} hands left today"><span class="lbl">${icon('hand')}Hands</span>${pips}</div>
         ${S.fatigue >= 2 ? `<span class="tired">${S.fatigue >= 3 ? 'Exhausted' : 'Tired'}</span>` : ''}${S.hunger >= 2 ? `<button class="tired hungry" data-act="eat" aria-label="Hungry: tap to eat">Hungry</button>` : ''}
-        <span class="hud-tools"><button class="icon-btn aa" data-act="textsize" aria-label="Text size">Aa</button><button class="icon-btn" data-act="mute" aria-label="${Sfx.on ? 'Mute sounds' : 'Turn sounds on'}">${icon(Sfx.on ? 'bell' : 'bell-off')}</button></span>
+        <span class="hud-tools"><button class="icon-btn aa" data-act="textsize" aria-label="Text size">Aa</button><button class="icon-btn" data-act="mute" aria-label="${Sfx.on ? (window.Music && Music.on ? 'Turn music off' : 'Turn all sound off') : 'Turn sound and music on'}">${icon(Sfx.on ? 'bell' : 'bell-off')}</button></span>
       </div>
     </header>`;
   }
@@ -959,6 +959,13 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
   }
 
   // ------------------------------------------------------------------ screens
+  // which piece plays: the evenings upstairs and the nights are "night", Act V is "winter", the rest is the day waltz
+  function musicMood(scr) {
+    const id = (S.sheet && S.sheet.id) || '';
+    if (S.a4 && S.a4.act === 5 && scr !== 'epilogue') return /^(night|eve):/.test(id) ? 'night' : 'winter';
+    if (/^(night|eve):/.test(id) || ['night', 'evenings', 'a3intro', 'a3end', 'a2end'].includes(scr) || (scr === 'room' && S.a3 && !S.a4)) return 'night';
+    return 'day';
+  }
   function render() {
     const scr = S.screen;
     let html = '';
@@ -1158,6 +1165,7 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
     else if (scr === 'profile') html = profileScreen();
     if (!NO_ME.has(scr) && !S.sheet) html += `<button class="me-btn" data-act="profile" aria-label="Anouk: who you are">${portrait('anouk')}${S.hunger >= 3 || S.fatigue >= 3 ? '<i class="me-dot"></i>' : ''}</button>`;
     $screen.innerHTML = html;
+    if (window.Music) Music.mood(musicMood(scr));
     $screen.dataset.screen = scr;
     renderSheet();
   }
@@ -1193,7 +1201,13 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
     end() { if (S.hands > 0 && !confirmEnd) { confirmEnd = true; toast(`${S.hands} hands still unused. Tap again to end the day.`); setTimeout(() => confirmEnd = false, 2500); return; } confirmEnd = false; endDay(); },
     sleep() { sleep(); },
     open() { openShop(false); },
-    mute() { const on = Sfx.toggle(); toast(on ? 'Sounds on' : 'Sounds off'); render(); },
+    mute() {
+      const M = window.Music;
+      if (Sfx.on && M && M.on) { M.set(false); toast('Music off. Sounds still on.'); }
+      else if (Sfx.on) { Sfx.toggle(); toast('Sounds and music off'); }
+      else { Sfx.toggle(); if (M) M.set(true); toast('Sounds and music on'); }
+      render();
+    },
     textsize() { const i = (TEXT_SIZES.findIndex(t => t.scale === textScale()) + 1) % TEXT_SIZES.length; setTextScale(TEXT_SIZES[i].scale); toast('Text: ' + TEXT_SIZES[i].name); },
     reset() { S = fresh(); save(); render(); window.scrollTo(0, 0); },
     act2() { startAct2(); window.scrollTo(0, 0); },
@@ -1266,7 +1280,7 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
         <div class="hud-row"><div><div class="date">${fmtWeek(a.week)}</div><div class="sub">${rentLeft > 0 ? `Rent due in ${rentLeft} week${rentLeft > 1 ? 's' : ''}` : a.rentPaid ? 'July rent paid' : 'Rent due this week'} · reputation ${a.rep}</div></div>
         <div class="purse${S.francs < 0 ? " neg" : ""}" aria-label="${S.francs} francs">${icon('coin', 'coin')}${S.francs}<small>fr</small></div></div>
         <div class="hud-row">${pips}${S.fatigue >= 2 ? `<span class="tired">${S.fatigue >= 3 ? 'Exhausted' : 'Tired'}</span>` : ''}${S.hunger >= 2 ? `<button class="tired hungry" data-act="eat" aria-label="Hungry: tap to eat">Hungry</button>` : ''}
-        <span class="hud-tools"><button class="icon-btn aa" data-act="textsize" aria-label="Text size">Aa</button><button class="icon-btn" data-act="mute" aria-label="${Sfx.on ? 'Mute sounds' : 'Turn sounds on'}">${icon(Sfx.on ? 'bell' : 'bell-off')}</button></span></div>
+        <span class="hud-tools"><button class="icon-btn aa" data-act="textsize" aria-label="Text size">Aa</button><button class="icon-btn" data-act="mute" aria-label="${Sfx.on ? (window.Music && Music.on ? 'Turn music off' : 'Turn all sound off') : 'Turn sound and music on'}">${icon(Sfx.on ? 'bell' : 'bell-off')}</button></span></div>
       </header>
       <section class="house shop">
         <div class="kicker">At the counter</div>
