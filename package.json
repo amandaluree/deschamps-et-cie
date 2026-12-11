@@ -7,7 +7,7 @@
     "serve": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
     "sync": "node scripts/build.mjs && npx cap sync",
-    "assets": "node scripts/icons.mjs && capacitor-assets generate --iconBackgroundColor \"#521e3d\" --iconBackgroundColorDark \"#521e3d\" --splashBackgroundColor \"#521e3d\" --splashBackgroundColorDark \"#521e3d\""
+    "assets": "node scripts/icons.mjs && capacitor-assets generate --iconBackgroundColor \"#3d102b\" --iconBackgroundColorDark \"#3d102b\" --splashBackgroundColor \"#3d102b\" --splashBackgroundColorDark \"#3d102b\""
   },
   "dependencies": {
     "@capacitor/android": "^8.7.1",
