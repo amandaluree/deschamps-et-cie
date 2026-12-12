@@ -1752,7 +1752,7 @@ Anouk doesn't answer. She looks at the ceiling, and Rosa follows her eyes, and a
     pauline: `Pauline takes it with a shrug and a joke, the way she takes everything, and finds work at a laundry by Thursday. "Send for me at Easter," she says. "I'll come. Probably."`,
     sidonie: `Sidonie puts on her gloves and her good hat and says she quite understands; the Rue de la Paix let her go every January too. At the door she says, "It was the best work I've done," and goes before anyone can answer.`,
   };
-  A5.EPILOGUE_END = { end: `Deschamps et Cie`, next: `The story continues in <em>A Private Fitting</em>.` };
+  A5.EPILOGUE_END = { end: `Deschamps et Cie`, credit: `Written by M.J. Fallon`, site: `mjfallonbooks.com`, url: `https://mjfallonbooks.com/`, next: `The story continues in the novel <em>A Private Fitting</em>.` };
 
   // ================================================================ THE EVENINGS UPSTAIRS (see VIOLET_BOOK.md)
   // Each woman has five evenings of her own. An evening: arrival and a first read, a second read, afterwards.

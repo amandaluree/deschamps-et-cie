@@ -1217,7 +1217,7 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
       html = `<section class="intro">
         <div class="scene" style="background-image:url(${sceneUrl(P.art)})"><div class="scene-fade"></div></div>
         <div class="intro-body"><div class="kicker">${P.kicker}</div><h1>${P.title}</h1>${paras(P.text.replace('{girls}', girls))}
-        ${last ? `<div class="end">${A5.EPILOGUE_END.end}</div><p class="facts" style="text-align:center">${A5.EPILOGUE_END.next}</p>
+        ${last ? `<div class="end">${A5.EPILOGUE_END.end}</div><p class="credit">${A5.EPILOGUE_END.credit}</p><p class="facts" style="text-align:center">${A5.EPILOGUE_END.next}</p><p class="credit"><a href="${A5.EPILOGUE_END.url}" target="_blank" rel="noopener">${A5.EPILOGUE_END.site}</a></p>
           <button class="btn ghost" data-act="reset">Start again from Act I</button>`
           : `<button class="btn primary" data-act="epi">Continue</button>`}
         <div class="dots">${A5.EPILOGUE.map((_, i) => `<i class="${i === S.epi ? 'on' : ''}"></i>`).join('')}</div></div>

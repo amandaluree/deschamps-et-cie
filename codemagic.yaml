@@ -36,4 +36,4 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
+        submit_to_testflight: false   # builds go to internal testers without review; turn on once Beta App Review info is filled in
