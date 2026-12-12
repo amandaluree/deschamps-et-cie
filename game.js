@@ -122,7 +122,7 @@
     let h = D.HANDS.anouk - Math.floor(S.fatigue / 2);
     if (has('rosa')) h += D.HANDS.rosa;
     if (has('linen')) h += D.HANDS.linen;
-    for (const id of S.hires) h += D.GIRLS[id].hands;
+    // the girls she hires are working out their notice elsewhere: they start the day the shop opens
     return Math.max(1, h);
   }
   const wages = () => S.hires.reduce((a, id) => a + D.GIRLS[id].wage, 0);
@@ -284,10 +284,10 @@
     const e = EVENT[id];
     if (!e.girl) return e;
     const g = D.GIRLS[e.girl];
-    return { ...e, text: g.text + `\n\n<span class="facts"><b>${g.name}</b> · ${g.skill} · ${g.flaw}<br>${g.wage} francs a week · +${g.hands} hands a day</span>`,
+    return { ...e, text: g.text + `\n\n<span class="facts"><b>${g.name}</b> · ${g.skill} · ${g.flaw}<br>${g.wage} francs a week · starts the day the shop opens</span>`,
       choices: [
         { label: `Hire her`, give: ['hired', 'hired:' + e.girl], hire: e.girl,
-          text: `"Monday, then. Seven o'clock." ${g.name.split(' ')[0]} nods once, as if a door has opened that she had expected to stay shut.` },
+          text: `"The day we open, then. Monday the twenty-fourth, seven o'clock." ${g.name.split(' ')[0]} nods once, as if a door has opened that she had expected to stay shut.` },
         { label: `Thank her, and send her away`, text: `"Not yet," Anouk says. "But thank you for coming."` },
       ] };
   }
@@ -341,7 +341,7 @@
     if (S.rest) S.fatigue = 0;
     else if (S.hands <= 0) S.fatigue = clamp(S.fatigue + 1, 0, D.FATIGUE_MAX);
     else if (S.hands >= 2) S.fatigue = clamp(S.fatigue - 1, 0, D.FATIGUE_MAX);
-    if (weekday(S.day) === 6 && S.hires.length) { paid = wages(); S.francs -= paid; }
+    // no wages before opening: the girls haven't started yet
     const mood = S.rest || S.fatigue === 0 ? 'fresh' : S.fatigue >= 3 ? 'spent' : 'worn';
     const pool = D.NIGHT[mood];
     S.night = { text: pool[S.day % pool.length], paid, rest: S.rest };
@@ -1062,7 +1062,7 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
         <div class="building">${D.ROOMS.map(roomCard).join('')}</div>
         <div class="errands"><div class="kicker">Errands</div>${roomCard(D.MARKET)}</div>
         ${crew.length ? `<div class="crew"><div class="kicker">The company</div><div class="crew-row">${crew.map(id =>
-          `<div class="crew-p">${portrait(id, 'sm')}<span>${id === 'rosa' ? 'Rosa' : D.GIRLS[id].name.split(' ')[0]}</span></div>`).join('')}</div></div>` : ''}
+          `<div class="crew-p">${portrait(id, 'sm')}<span>${id === 'rosa' ? 'Rosa' : D.GIRLS[id].name.split(' ')[0]}</span></div>`).join('')}</div>${S.hires.length ? `<p class="facts">${S.hires.length > 1 ? 'The girls start' : D.GIRLS[S.hires[0]].name.split(' ')[0] + ' starts'} the day the shop opens.</p>` : ''}</div>` : ''}
         <div class="actions">
           ${ready() ? `<button class="btn brass" data-act="open">Ring the bell: open the shop</button>` : `<button class="btn ghost" data-act="checklist">What the shop needs to open</button>`}
           <button class="btn primary" data-act="end">End the day</button>

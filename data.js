@@ -217,7 +217,7 @@ She puts it in the window. Let the street see what she can do.` },
   DC.LATER = [`A bolt for the door`, `A chair by the hearth`, `A chaise`, `A folding screen`, `An armoire with a key`];
 
   // ---------------------------------------------------------------- the girls at the door
-  DC.GIRLS = {
+  DC.GIRLS = {   // hands: unused now (they start at opening; Act II uses ACT2.GIRL_HANDS)
     bernadette: { name: `Bernadette Morel`, hands: 2, wage: 9, rep: 1,
       skill: `steady with an iron`, flaw: `says almost nothing`,
       text: `A broad, quiet girl of seventeen with burn scars across both wrists from a laundry. She stands in the doorway and doesn't come in until she's asked.
