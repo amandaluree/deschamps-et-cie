@@ -8,7 +8,7 @@ SUBTITLE (30 max)
 A dressmaker's shop in Paris
 
 PROMOTIONAL TEXT (170 max)
-Montmartre, 1893. Run a dressmaker's shop by day. By night, climb the side stair. A story game for adults: the prequel to the novel A Private Fitting.
+Montmartre, 1893. Run a dressmaker's shop by day. By night, climb the side stair. A story game for adults: the prequel to the novel A Private Fitting by M.J. Fallon.
 
 DESCRIPTION (4,000 max)
 Montmartre, 1893. Anouk Deschamps has spent her life at someone else's sewing machine. Now she has the keys to a shuttered shop at the foot of the Butte, a few hundred francs, Rosa, and a book bound in violet.
@@ -31,7 +31,7 @@ Seven women climb the side stair for what they can't ask for anywhere else. A ca
 FOR ADULTS
 A story for adults about sex work and power between women: restraint, discipline and care, always consensual, always chosen. Suggestive, never explicit. 18+.
 
-The prequel to the novel A Private Fitting: how the shop began.
+The prequel to M.J. Fallon's novel A Private Fitting: how the shop began.
 
 KEYWORDS (100 max, commas, no spaces)
 story,romance,sapphic,lesbian,LGBTQ,historical,Paris,sewing,dressmaker,narrative,choices,1890s,BDSM
@@ -49,4 +49,4 @@ VERSION
 1.0
 
 COPYRIGHT
-2026 [your name or pen name]
+2026 M.J. Fallon
