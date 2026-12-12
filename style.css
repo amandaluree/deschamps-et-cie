@@ -331,3 +331,19 @@ body.crafting { overflow: hidden; }
 .scene[style*="background-image"]::before { display: none; }
 .credit { text-align: center; font-style: italic; margin: 0 0 14px; color: var(--aubergine); }
 .credit a { color: var(--aubergine); }
+
+/* scenes replace the screen rather than covering it */
+body.sheet-on #screen { display: none; }
+body.sheet-on #sheet { position: static; display: block; }
+body.sheet-on .sheet-card { max-width: 480px; max-height: none; min-height: 100vh; margin: 0 auto; overflow: visible; animation: fade .2s;
+  padding-top: calc(var(--safe-t, env(safe-area-inset-top)) + 22px); box-shadow: none; border-top: 0; }
+body.sheet-on .sheet-card::before { display: none; }
+/* the profile: Back at the top, sections that fold */
+.p-top { position: sticky; top: 0; z-index: 5; padding: calc(env(safe-area-inset-top) + 8px) 0 8px; background: var(--ivory); }
+.p-back { width: auto; }
+.p-sec > summary { list-style: none; cursor: pointer; position: relative; padding: 0 30px; }
+.p-sec > summary .sign::after { top: 50%; transform: translateY(-50%); }
+.p-sec > summary::-webkit-details-marker { display: none; }
+.p-sec > summary .sign::after { content: "+"; position: absolute; right: 0; font-weight: 400; }
+.p-sec[open] > summary .sign::after { content: '–'; }
+.task .first { display: block; font-size: .8em; font-style: italic; opacity: .8; }

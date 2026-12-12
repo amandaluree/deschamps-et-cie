@@ -22,7 +22,7 @@ window.DC = (() => {
   DC.START_DATE = [1893, 3, 10];   // Monday 10 April 1893 (JS months count from 0)
   DC.OPEN_BY = 15;                 // day 15 = Monday 24 April: the opening announced in the window
   DC.START = { francs: 520, fatigue: 0 };
-  DC.HANDS = { anouk: 6, rosa: 2, linen: 1 };   // hands per day; fatigue takes one each
+  DC.HANDS = { anouk: 2, rosa: 2, linen: 1 };   // hands per day: two for each person; every second level of tiredness takes one
   DC.FATIGUE_MAX = 4;
   // shown once, before anything else; the choice is kept on the device, apart from the save
   // shown once per device, before anything else: an 18+ check, then how much of the evenings the player wants to see
@@ -218,17 +218,17 @@ She puts it in the window. Let the street see what she can do.` },
 
   // ---------------------------------------------------------------- the girls at the door
   DC.GIRLS = {
-    bernadette: { name: `Bernadette Morel`, hands: 3, wage: 9, rep: 1,
+    bernadette: { name: `Bernadette Morel`, hands: 2, wage: 9, rep: 1,
       skill: `steady with an iron`, flaw: `says almost nothing`,
       text: `A broad, quiet girl of seventeen with burn scars across both wrists from a laundry. She stands in the doorway and doesn't come in until she's asked.
 
 "I can press," she says. It is the whole of her speech.` },
-    pauline: { name: `Pauline Garnier`, hands: 4, wage: 8, rep: 0,
+    pauline: { name: `Pauline Garnier`, hands: 2, wage: 8, rep: 0,
       skill: `fast, very fast`, flaw: `careless with a seam`,
       text: `A sharp-elbowed girl from a sweatshop in the Marais, who talks as fast as she sews. She has already noticed the cracked mirror, the good wool and the lack of a husband.
 
 "I can do a bodice in a day," she says. "Not a good one. But a day."` },
-    sidonie: { name: `Sidonie Roux`, hands: 3, wage: 14, rep: 2,
+    sidonie: { name: `Sidonie Roux`, hands: 2, wage: 14, rep: 2,
       skill: `fine embroidery, trained at a great house`, flaw: `proud, and expensive`,
       text: `Gloves, a good hat, and three years at a house on the Rue de la Paix. She looks around the cellar the way a cat looks at a bath.
 
@@ -4721,9 +4721,9 @@ Hortense nods, at once, gracefully, as if she'd been reminded of a rule of prece
     tired: [`Rested`, `Well enough`, `Tired`, `Exhausted`, `At the end of herself`],
     hunger: [`Fed`, `Could eat`, `Hungry`, `Light-headed`, `Hasn't eaten properly in days`],
     restNote: {   // how she rests, act by act (shown under the tiredness bar)
-      1: `To rest: end a day with three hands unused. A Sunday at Camille's clears it all.`,
+      1: `To rest: end a day with two hands unused. A Sunday at Camille's clears it all.`,
       2: `To rest: get through a week without sewing late.`,
-      3: `To rest: end a week with three evening hands unused.`,
+      3: `To rest: end a week with two evening hands unused, or put the lamp out early and sleep.`,
       4: `To rest: end a week with six hands unused. Cancelling a night upstairs gives back three, and the woman will understand.`,
     },
     hungerNote: `She overworks and forgets to eat. When she's hungry she tires faster, and Rosa notices before she does.`,

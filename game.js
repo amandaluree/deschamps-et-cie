@@ -119,7 +119,7 @@
   const fmtDate = day => dateOf(day).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
   const weekday = day => dateOf(day).getDay(); // 0 Sunday, 6 Saturday
   function handsToday() {
-    let h = D.HANDS.anouk - S.fatigue;
+    let h = D.HANDS.anouk - Math.floor(S.fatigue / 2);
     if (has('rosa')) h += D.HANDS.rosa;
     if (has('linen')) h += D.HANDS.linen;
     for (const id of S.hires) h += D.GIRLS[id].hands;
@@ -167,13 +167,21 @@
     for (const t of D.TASKS.filter(t => t.req)) {
       if (t.alt) { if (seenAlt.has(t.alt)) continue; seenAlt.add(t.alt);
         const grp = D.TASKS.filter(o => o.alt === t.alt);
-        items.push({ label: t.alt === 'table' ? 'A cutting table' : stripTags(t.label), ok: grp.some(isDone) });
+        const f = grp.some(isDone) ? '' : firstNeed(t);
+        items.push({ label: (t.alt === 'table' ? 'A cutting table' : stripTags(t.label)) + (f ? `. First: ${f}` : ''), ok: grp.some(isDone) });
       } else items.push({ label: stripTags(t.label), ok: isDone(t) });
     }
     items.push({ label: 'At least one bolt of cloth', ok: D.TASKS.some(t => t.cloth && isDone(t)) });
     return items;
   }
   const ready = () => readiness().every(i => i.ok);
+  // what has to happen before a locked task can be done, in words: "Clear the rubble (the courtyard)"
+  function firstNeed(t) {
+    const tok = (t.need || []).find(n => !has(n));
+    if (!tok || !tok.startsWith('done:') || !TASK[tok.slice(5)]) return '';
+    const pre = TASK[tok.slice(5)], r = ROOM[pre.room];
+    return stripTags(pre.label) + (r && pre.room !== t.room ? ` (${stripTags(r.name || r.title || '').toLowerCase()})` : '');
+  }
   function reputation() {
     let rep = 0;
     for (const t of D.TASKS) if (t.rep && isDone(t)) rep += t.rep;
@@ -312,7 +320,8 @@
   // Hungry (3+) makes her more tired; starving (4) in Acts IV–V brings Rosa's "Eat."
   function bodyTick(weekly) {
     const rosaFeeds = has('rosa') && !(S.a4 && S.a4.rosaSick);
-    let h = (S.hunger || 0) + (weekly ? (S.hands < 3 ? 2 : 1) : (S.hands <= 0 ? 1 : 0));
+    const worn = S.a3 && !S.a4 ? S.hands <= 0 && S.a3.slept !== S.a3.week : S.hands < 3;   // Act III counts evening hands, so fewer
+    let h = (S.hunger || 0) + (weekly ? (worn ? 2 : 1) : (S.hands <= 0 ? 1 : 0));
     if (rosaFeeds && (weekly || S.day % 2 === 0)) h -= 1;
     S.hunger = clamp(h, 0, 4);
     if (S.hunger >= 3) S.fatigue = clamp(S.fatigue + 1, 0, D.FATIGUE_MAX);
@@ -321,8 +330,9 @@
   function eatMeal() {
     const P = D.PROFILE, cost = S.a2 ? 4 : 1;
     if (!(S.hunger > 0)) { toast(`She isn't hungry.`); return; }
-    if (S.hands < 1) { toast(`No time left to sit down and eat.`); return; }
-    S.hands -= 1; S.francs -= cost; S.hunger = Math.max(0, S.hunger - 2);
+    const evenings = S.a3 && !S.a4;   // supper upstairs doesn't take an evening hand
+    if (!evenings && S.hands < 1) { toast(`No time left to sit down and eat.`); return; }
+    if (!evenings) S.hands -= 1; S.francs -= cost; S.hunger = Math.max(0, S.hunger - 2);
     Sfx.play('tap'); toast(P.eat.done[((S.day || 0) + S.francs) % P.eat.done.length]); save(); render();
   }
   function endDay() {
@@ -330,7 +340,7 @@
     if (!S.rest) bodyTick(false);
     if (S.rest) S.fatigue = 0;
     else if (S.hands <= 0) S.fatigue = clamp(S.fatigue + 1, 0, D.FATIGUE_MAX);
-    else if (S.hands >= 3) S.fatigue = clamp(S.fatigue - 1, 0, D.FATIGUE_MAX);
+    else if (S.hands >= 2) S.fatigue = clamp(S.fatigue - 1, 0, D.FATIGUE_MAX);
     if (weekday(S.day) === 6 && S.hires.length) { paid = wages(); S.francs -= paid; }
     const mood = S.rest || S.fatigue === 0 ? 'fresh' : S.fatigue >= 3 ? 'spent' : 'worn';
     const pool = D.NIGHT[mood];
@@ -413,9 +423,14 @@
     const tapsLeft = Math.max(1, Math.ceil((o.work - before) / perTap)), n = Math.ceil(left / tapsLeft);
     const mine = steps.slice(o.step, o.step + n), from = o.step; o.step += n;
     const gar = A2.GARMENTS[o.garment], id = o.id, act4 = !!S.a4;
+    const known = S.craftKnown || (S.craftKnown = {});
+    const play = mine.filter(st => !(st in known)), nums = mine.map((st, i) => from + i + 1).filter((_, i) => !(mine[i] in known));
     save();
-    Craft.play(mine, { garment: cap(gar.name), garmentId: o.garment, client: who(o.client), cloth: A2.CRAFT_CLOTH[o.garment] || gar.cloth || 'cotton',
-      machine: act4 && !!S.a4.machine, from, total: steps.length, seed: id }).then(scores => {
+    (play.length ? Craft.play(play, { garment: cap(gar.name), garmentId: o.garment, client: who(o.client), cloth: A2.CRAFT_CLOTH[o.garment] || gar.cloth || 'cotton',
+      machine: act4 && !!S.a4.machine, from, nums, total: steps.length, seed: id }) : Promise.resolve([])).then(played => {
+      played.forEach((sc, i) => { if (sc != null) known[play[i]] = sc; });
+      const scores = mine.map(st => known[st] ?? null);
+      if (!play.length && mine.length) toast(`${cap(gar.name)}: ${mine.join(', ')}, done as she always does it.`);
       const ord = (act4 ? S.a4 : S.a2).orders.find(x => x.id === id); if (!ord) return;
       const got = scores.filter(x => x != null); ord.q = (ord.q || []).concat(got);
       const li = mine.indexOf('layout');
@@ -543,7 +558,7 @@
   }
   function startWeek3() {
     const a = S.a3;
-    S.handsMax = Math.max(2, A3.EVENINGS - 2 * S.fatigue);
+    S.handsMax = Math.max(4, A3.EVENINGS - 2 * S.fatigue);
     // each regular has her night; if Anouk can't give it, the night is cancelled
     a.visits = []; a.missed = [];
     for (const id of regulars()) (a.visits.length * A3.VISIT + A3.VISIT <= S.handsMax ? a.visits : a.missed).push(id);
@@ -587,7 +602,8 @@
     S.francs += shop; lines.push([`The shop's week, by daylight`, shop]);
     const w = weekWages(); if (w) { S.francs -= w; lines.push(['Wages, Saturday', -w]); }
     S.francs -= A2.LIVING; lines.push(['Bread, coal and lamp oil', -A2.LIVING]);
-    if (S.hands <= 0) S.fatigue = clamp(S.fatigue + 1, 0, D.FATIGUE_MAX); else if (S.hands >= 3) S.fatigue = clamp(S.fatigue - 1, 0, D.FATIGUE_MAX);
+    if (a.slept === a.week) S.fatigue = clamp(S.fatigue - 2, 0, D.FATIGUE_MAX);
+    else if (S.hands <= 0) S.fatigue = clamp(S.fatigue + 1, 0, D.FATIGUE_MAX); else if (S.hands >= 2) S.fatigue = clamp(S.fatigue - 1, 0, D.FATIGUE_MAX);
     a.summary = { week: a.week, lines };
     S.sheet = null; S.screen = 'ledger'; Sfx.play('night'); save(); render();
   }
@@ -627,7 +643,8 @@
         <div class="building">${roomCard(ROOM.v_room)}${roomCard(ROOM.v_book)}</div>
         <p class="facts" style="margin-top:10px">${ready ? 'The rooms are ready. The stair is open.' : 'The rooms are not ready for anyone to climb the stair yet.'}</p>
         <div class="actions">
-          <button class="btn ghost" data-act="sew">Sew for the shop by lamplight: ${A3.SEW.hands} hands, +${A3.SEW.francs} fr</button>
+          ${a.slept === a.week ? `<p class="facts">The lamp is out early this week. She sleeps.</p>` : `<button class="btn ghost" data-act="sew">Sew for the shop by lamplight: ${A3.SEW.hands} hands, +${A3.SEW.francs} fr</button>
+          ${S.fatigue >= 1 ? `<button class="btn ghost" data-act="sleep3">Put the lamp out early: no more work this week, and she wakes rested</button>` : ''}`}
           <button class="btn primary" data-act="endweek3">End the week</button>
         </div>
       </section>`;
@@ -977,30 +994,29 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
     const women = S.a3 ? Object.entries(S.a3.clients).filter(([, c]) => ['regular', 'met', 'gone'].includes(c.stage)) : [];
     const rules = S.a3 ? S.a3.rules.filter(r => A3.RULES[r]) : [];
     const cost = S.a2 ? 4 : 1;
+    const fold = (id, title, body, open) => `<details class="p-sec" data-sec="${id}"${(S.pOpen || {})[id] ?? open ? ' open' : ''}><summary><h2 class="sign">${title}</h2></summary>${body}</details>`;
     return `<section class="profile">
+      <div class="p-top"><button class="btn ghost sm p-back" data-act="unprofile">‹ Back</button></div>
       <div class="p-head">${portrait(S.a4 && S.a4.act === 5 ? 'anouk-winter' : 'anouk', 'hero')}<h1>${P.name}</h1><div class="p-role">${pickLine(P.roles)}</div><div class="kicker">${storyDate()}</div></div>
       <p class="p-looks">${P.looks}</p>
-      <h2 class="sign">How she is</h2>
-      <div class="p-body slip">
+      ${fold('how', 'How she is', `<div class="p-body slip">
         ${meter('Tiredness', S.fatigue, D.FATIGUE_MAX, P.tired, 3)}
         <p class="facts rest-note">${P.restNote[S.a4 ? 4 : S.a3 ? 3 : S.a2 ? 2 : 1]}</p>
         ${meter('Hunger', S.hunger, 4, P.hunger, 3)}
         <p class="facts">${P.hungerNote}</p>
-        <button class="btn ghost sm" data-act="eat" ${S.hunger > 0 && S.hands > 0 ? '' : 'aria-disabled="true"'}>${P.eat.label}: 1 hand, ${cost} fr</button>
+        <button class="btn ghost sm" data-act="eat" ${S.hunger > 0 && (S.hands > 0 || (S.a3 && !S.a4)) ? '' : 'aria-disabled="true"'}>${P.eat.label}: ${S.a3 && !S.a4 ? '' : '1 hand, '}${cost} fr</button>
         <ul class="sums">
           <li><span>In the tin</span><b class="${S.francs < 0 ? 'out' : 'in'}">${S.francs} fr</b></li>
           ${S.a2 ? `<li><span>Her name in the quarter</span><b>reputation ${S.a2.rep}</b></li>` : ''}
           ${S.a3 ? `<li><span>The street</span><b>${talkWord()}</b></li>` : ''}
         </ul>
-      </div>
-      <h2 class="sign">Who she is</h2>
-      <ul class="p-facts">${facts.map(f => `<li>${f.text}</li>`).join('')}</ul>
-      <p class="facts p-more">There's more to her than this. You'll learn it as you go.</p>
-      <h2 class="sign">The people in her life</h2>
-      <ul class="p-people">${people.map(p => `<li>${portrait(p.id, 'sm')}<div><b>${p.name}</b><p>${pickLine(p.lines)}</p></div></li>`).join('')}</ul>
-      ${S.a3 ? `<h2 class="sign">Upstairs</h2>
+      </div>`, true)}
+      ${fold('who', 'Who she is', `<ul class="p-facts">${facts.map(f => `<li>${f.text}</li>`).join('')}</ul>
+      <p class="facts p-more">There's more to her than this. You'll learn it as you go.</p>`, false)}
+      ${fold('people', 'The people in her life', `<ul class="p-people">${people.map(p => `<li>${portrait(p.id, 'sm')}<div><b>${p.name}</b><p>${pickLine(p.lines)}</p></div></li>`).join('')}</ul>`, false)}
+      ${S.a3 ? fold('upstairs', 'Upstairs', `
         ${women.length ? `<ul class="p-people p-women">${women.map(([id, c]) => `<li>${(c.bond || 0) >= 10 && pairOk(id) ? `<div class="portrait sm pair" style="background-image:url(art/scenes/pair-${id}.jpg)" aria-hidden="true"></div>` : portrait(id, 'sm')}<div><b><span class="sym">${c.symbol || '·'}</span> ${A3.CLIENTS[id].name}</b><p>${c.stage === 'gone' ? P.gone : (faded() ? (P.women[id] || '').replace(/^Comes [^.]*\.\s*/, '') : P.women[id] || '')}${c.nights ? ` <em>${c.nights} evening${c.nights > 1 ? 's' : ''}.</em>` : ''}</p></div></li>`).join('')}</ul>` : `<p class="facts">Nobody has climbed the side stair yet.</p>`}
-        ${rules.length ? `<div class="kicker">Her terms, as she's learned them</div><ul class="p-facts p-terms">${rules.map(r => `<li>${A3.RULES[r]}</li>`).join('')}</ul>` : ''}` : ''}
+        ${rules.length ? `<div class="kicker">Her terms, as she's learned them</div><ul class="p-facts p-terms">${rules.map(r => `<li>${A3.RULES[r]}</li>`).join('')}</ul>` : ''}`, false) : ''}
       <div class="actions"><button class="btn ghost" data-act="heattoggle">${D.HEAT.toggle[faded() ? 'fade' : 'full']}</button>${S.a2 ? `<button class="btn ghost" data-act="crafttoggle">Making garments herself: ${window.Craft && Craft.on ? 'on' : 'off'}</button>` : ''}<button class="btn primary" data-act="unprofile">Back</button></div>
     </section>`;
   }
@@ -1060,7 +1076,7 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
         const times = t.times || 1, n = S.count[t.id] || 0;
         const cost = [t.hands ? `${t.hands} ${icon('hand', 'cost-ico')}` : '', t.fr ? `${t.fr} fr` : ''].filter(Boolean).join(' · ') || 'free';
         if (w === 'done') return `<li class="task done"><span class="tick">✓</span><span class="lbl">${t.label}</span></li>`;
-        if (w === 'locked') return `<li class="task locked"><span class="lbl">${t.label}</span><span class="cost">Not yet</span></li>`;
+        if (w === 'locked') { const f = firstNeed(t); return `<li class="task locked"><span class="lbl">${t.label}${f ? `<small class="first">First: ${f}</small>` : ''}</span><span class="cost">Not yet</span></li>`; }
         return `<li><button class="task" data-act="task" data-id="${t.id}" ${w ? 'aria-disabled="true"' : ''}>
           <span class="lbl">${t.icon ? icon(t.icon, 'task-ico') + ' ' : ''}${t.label}${times > 1 ? ` <small>${n}/${times}</small>` : ''}${t.req ? ' <small class="req">needed to open</small>' : ''}</span>
           <span class="cost ${w ? 'short' : ''}">${w ? esc(w) : cost}</span></button></li>`;
@@ -1218,7 +1234,7 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
         <div class="scene" style="background-image:url(${sceneUrl(P.art)})"><div class="scene-fade"></div></div>
         <div class="intro-body"><div class="kicker">${P.kicker}</div><h1>${P.title}</h1>${paras(P.text.replace('{girls}', girls))}
         ${last ? `<div class="end">${A5.EPILOGUE_END.end}</div><p class="credit">${A5.EPILOGUE_END.credit}</p><p class="facts" style="text-align:center">${A5.EPILOGUE_END.next}</p><p class="credit"><a href="${A5.EPILOGUE_END.url}" target="_blank" rel="noopener">${A5.EPILOGUE_END.site}</a></p>
-          <button class="btn ghost" data-act="reset">Start again from Act I</button>`
+`
           : `<button class="btn primary" data-act="epi">Continue</button>`}
         <div class="dots">${A5.EPILOGUE.map((_, i) => `<i class="${i === S.epi ? 'on' : ''}"></i>`).join('')}</div></div>
       </section>`;
@@ -1230,9 +1246,13 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
     $screen.dataset.screen = scr;
     renderSheet();
   }
+  let sheetScroll = 0, sheetKey = '';
   function renderSheet() {
     const s = S.sheet;
-    if (!s) { $sheet.hidden = true; $sheet.innerHTML = ''; return; }
+    const was = document.body.classList.contains('sheet-on');
+    document.body.classList.toggle('sheet-on', !!s);
+    if (!s) { $sheet.hidden = true; $sheet.innerHTML = ''; if (was) window.scrollTo(0, sheetScroll); return; }
+    if (!was) sheetScroll = window.scrollY;
     let body = '';
     if (s.kind === 'event') {
       const e = eventData(s.id);
@@ -1244,8 +1264,11 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
       body = `<div class="speaker">Before the bell can ring</div><ul class="check">${readiness().map(i => `<li class="${i.ok ? 'ok' : ''}">${i.ok ? '✓' : '○'} ${esc(i.label)}</li>`).join('')}</ul>
         <p class="facts">The shop opens on ${fmtDate(D.OPEN_BY)}, ready or not.</p><button class="btn primary" data-act="close">Back to work</button>`;
     }
-    $sheet.innerHTML = `<div class="sheet-scrim"></div><div class="sheet-card slip" role="dialog" aria-modal="true">${body}</div>`;
+    const key = JSON.stringify([s.kind, s.id, s.title, s.step]);
+    $sheet.innerHTML = `<div class="sheet-card slip" role="dialog" aria-modal="true">${body}</div>`;
     $sheet.hidden = false;
+    if (key !== sheetKey) window.scrollTo(0, 0);
+    sheetKey = key;
   }
   let toastTimer;
   function toast(msg) { $toast.textContent = msg; $toast.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $toast.classList.remove('on'), 2200); }
@@ -1318,6 +1341,7 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
     },
     act3() { startAct3(); window.scrollTo(0, 0); },
     week3() { Sfx.play('night'); startWeek3(); window.scrollTo(0, 0); },
+    sleep3() { const a = S.a3; if (!a || a.slept === a.week) return; a.slept = a.week; S.hands = 0; Sfx.play('night'); toast('She puts the lamp out early.'); save(); render(); },
     sew() { const t = TASK.v_sew, w = why(t); if (w) { toast(w); return; } doTask('v_sew'); },
     endweek3() { if (S.hands > 0 && !confirmEnd) { confirmEnd = true; toast(`${S.hands} evening hands unused. Tap again to end the week.`); setTimeout(() => confirmEnd = false, 2500); return; } confirmEnd = false; endWeek3(); window.scrollTo(0, 0); },
     endchoice(el) { S.a2.end.choice = +el.dataset.i; Sfx.play('night'); save(); render(); },
@@ -1365,6 +1389,8 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
         </div>
       </section>`;
   }
+  // the profile remembers which sections are open
+  document.addEventListener('toggle', ev => { const d = ev.target; if (d.dataset && d.dataset.sec) { S.pOpen = { ...(S.pOpen || {}), [d.dataset.sec]: d.open }; save(); } }, true);
   document.addEventListener('click', ev => {
     const el = ev.target.closest('[data-act]');
     if (el && !el.disabled && A[el.dataset.act]) A[el.dataset.act](el);

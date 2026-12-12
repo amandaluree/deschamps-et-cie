@@ -37,7 +37,7 @@ window.Craft = (() => {
         if (stop) { stop(); stop = null; }
         if (i >= steps.length) { R.hidden = true; document.body.classList.remove('crafting'); resolve(scores); return; }
         const name = steps[i], G = GAMES[name === 'sew' && opts.machine ? 'machine' : name];
-        $('.craft-k').textContent = `${opts.garment || 'A garment'}${opts.client ? ' for ' + opts.client : ''} · step ${(opts.from || 0) + i + 1} of ${opts.total || steps.length}`;
+        $('.craft-k').textContent = `${opts.garment || 'A garment'}${opts.client ? ' for ' + opts.client : ''} · step ${opts.nums ? opts.nums[i] : (opts.from || 0) + i + 1} of ${opts.total || steps.length}`;
         $('.craft-t').textContent = G.title; $('.craft-i').textContent = G.help(opts);
         $('.craft-s').textContent = ''; $('.craft-done').hidden = true; $('.craft-verdict').hidden = true;
         // size the canvas to the phone

@@ -132,11 +132,27 @@ window.Music = (() => {
     if (cur && !timer) timer = setInterval(tick, 150);
     if (!cur && timer) { clearInterval(timer); timer = null; }
   }
-  function unlock() {
-    if (unlocked) return;
-    try { setup(); ctx.resume(); unlocked = true; apply(); } catch (e) {}
+  // iOS files Web Audio as "ambient", which the silent switch mutes: ask for "playback" instead.
+  // Older iOS has no navigator.audioSession, so a moment of silent <audio> does the same job there.
+  let sessionSet = false;
+  function playThroughSilentSwitch() {
+    if (sessionSet) return; sessionSet = true;
+    try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch (e) {}
+    try {
+      const a = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');
+      a.setAttribute('playsinline', ''); a.volume = 0.01; const p = a.play(); if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
   }
-  ['pointerdown', 'keydown', 'touchend'].forEach(e => document.addEventListener(e, unlock, { passive: true }));
+  // every tap until the audio is really running: iOS may refuse the first attempt
+  function unlock() {
+    if (!on || !(window.Sfx && Sfx.on)) return;
+    try {
+      playThroughSilentSwitch(); setup();
+      if (ctx.state !== 'running') { const p = ctx.resume(); if (p && p.then) p.then(apply, () => {}); }
+      unlocked = true; apply();
+    } catch (e) {}
+  }
+  ['pointerdown', 'keydown', 'touchend', 'click'].forEach(e => document.addEventListener(e, unlock, { passive: true }));
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return;
     if (document.hidden) { stop(cur); cur = null; if (timer) { clearInterval(timer); timer = null; } ctx.suspend(); }
@@ -147,6 +163,6 @@ window.Music = (() => {
     mood(name) { want = name; apply(); },
     get playing() { return cur ? cur.name : null; },
     get on() { return on; },
-    set(v) { on = !!v; localStorage.setItem('dc-music-v1', on ? '1' : '0'); apply(); },
+    set(v) { on = !!v; localStorage.setItem('dc-music-v1', on ? '1' : '0'); if (on) unlock(); apply(); },
   };
 })();
