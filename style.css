@@ -327,3 +327,5 @@ body.crafting { overflow: hidden; }
 .heat-btn b { display: block; font-size: 1.05rem; margin-bottom: .2rem; }
 .heat-btn span { display: block; font-weight: 400; font-size: .85rem; line-height: 1.4; opacity: .9; }
 .age-gate h1 small { display: block; font-size: .55em; font-style: italic; font-weight: 600; letter-spacing: .02em; opacity: .8; margin-top: .15em; }
+/* the placeholder shapes are only for scenes without a painting */
+.scene[style*="background-image"]::before { display: none; }
