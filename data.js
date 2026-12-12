@@ -633,6 +633,7 @@ She looks around at the bare boards. "You'll want a better chair."` },
   A3.EVENINGS = 10;                   // evening hands a week; fatigue takes 2 each
   A3.VISIT = 2;                       // evening hands each client's night takes
   A3.SEW = { hands: 2, francs: 12 };
+  A3.EARLY = { francs: 30 };          // an early night: she wakes rested, and the shop opens late and loses the morning's custom
   A3.FLOOR = 130;                     // if Act II ends with less, Rosa lends the rest: enough to furnish the rooms
   A3.STAKE = n => `Rosa looks at the tin, and then up the side stair, and counts out ${n} francs from the money she keeps back for the rent. She writes it in the daybook under Anouk's name.
 
@@ -4723,7 +4724,7 @@ Hortense nods, at once, gracefully, as if she'd been reminded of a rule of prece
     restNote: {   // how she rests, act by act (shown under the tiredness bar)
       1: `To rest: end a day with two hands unused. A Sunday at Camille's clears it all.`,
       2: `To rest: get through a week without sewing late.`,
-      3: `To rest: end a week with two evening hands unused, or put the lamp out early and sleep.`,
+      3: `To rest: end a week with two evening hands unused, or put the lamp out early and sleep. An early night costs the shop its morning.`,
       4: `To rest: end a week with six hands unused. Cancelling a night upstairs gives back three, and the woman will understand.`,
     },
     hungerNote: `She overworks and forgets to eat. When she's hungry she tires faster, and Rosa notices before she does.`,

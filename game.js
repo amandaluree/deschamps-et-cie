@@ -600,6 +600,7 @@
     const tables = S.hires.reduce((s, id) => s + (A2.GIRL_HANDS[id] || 0), 0) + (has('rosa:full') ? A2.HANDS.rosaFull : 0);
     const shop = Math.round((A3.SHOP.base + A3.SHOP.perRep * S.a2.rep + A3.SHOP.perHand * tables) * factor);
     S.francs += shop; lines.push([`The shop's week, by daylight`, shop]);
+    if (a.slept === a.week) lines.push([`An early night: the shop opened late`, -A3.EARLY.francs]);   // already taken from the tin when she chose it
     const w = weekWages(); if (w) { S.francs -= w; lines.push(['Wages, Saturday', -w]); }
     S.francs -= A2.LIVING; lines.push(['Bread, coal and lamp oil', -A2.LIVING]);
     if (a.slept === a.week) S.fatigue = clamp(S.fatigue - 2, 0, D.FATIGUE_MAX);
@@ -643,8 +644,8 @@
         <div class="building">${roomCard(ROOM.v_room)}${roomCard(ROOM.v_book)}</div>
         <p class="facts" style="margin-top:10px">${ready ? 'The rooms are ready. The stair is open.' : 'The rooms are not ready for anyone to climb the stair yet.'}</p>
         <div class="actions">
-          ${a.slept === a.week ? `<p class="facts">The lamp is out early this week. She sleeps.</p>` : `<button class="btn ghost" data-act="sew">Sew for the shop by lamplight: ${A3.SEW.hands} hands, +${A3.SEW.francs} fr</button>
-          ${S.fatigue >= 1 ? `<button class="btn ghost" data-act="sleep3">Put the lamp out early: no more work this week, and she wakes rested</button>` : ''}`}
+          ${a.slept === a.week ? `<p class="facts">The lamp is out early this week. She sleeps, and the shop opens late.</p>` : `<button class="btn ghost" data-act="sew">Sew for the shop by lamplight: ${A3.SEW.hands} hands, +${A3.SEW.francs} fr</button>
+          ${S.fatigue >= 1 ? `<button class="btn ghost" data-act="sleep3">Put the lamp out early: she wakes rested, but the shop opens late. −${A3.EARLY.francs} fr</button>` : ''}`}
           <button class="btn primary" data-act="endweek3">End the week</button>
         </div>
       </section>`;
@@ -1341,7 +1342,9 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
     },
     act3() { startAct3(); window.scrollTo(0, 0); },
     week3() { Sfx.play('night'); startWeek3(); window.scrollTo(0, 0); },
-    sleep3() { const a = S.a3; if (!a || a.slept === a.week) return; a.slept = a.week; S.hands = 0; Sfx.play('night'); toast('She puts the lamp out early.'); save(); render(); },
+    sleep3() { const a = S.a3; if (!a || a.slept === a.week) return;
+      if (S.francs < A3.EARLY.francs) { toast(`The shop can't spare a morning: not enough in the tin.`); return; }
+      a.slept = a.week; S.hands = 0; S.francs -= A3.EARLY.francs; Sfx.play('night'); toast('She puts the lamp out early.'); save(); render(); },
     sew() { const t = TASK.v_sew, w = why(t); if (w) { toast(w); return; } doTask('v_sew'); },
     endweek3() { if (S.hands > 0 && !confirmEnd) { confirmEnd = true; toast(`${S.hands} evening hands unused. Tap again to end the week.`); setTimeout(() => confirmEnd = false, 2500); return; } confirmEnd = false; endWeek3(); window.scrollTo(0, 0); },
     endchoice(el) { S.a2.end.choice = +el.dataset.i; Sfx.play('night'); save(); render(); },
