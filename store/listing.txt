@@ -1,0 +1,52 @@
+APP STORE LISTING · Private Fitting: Deschamps
+(Each field below goes into the matching box in App Store Connect.)
+
+NAME (26 of 30)
+Private Fitting: Deschamps
+
+SUBTITLE (30 max)
+A dressmaker's shop, Montmartre
+
+PROMOTIONAL TEXT (170 max)
+Montmartre, 1893. Run a dressmaker's shop by day. By night, climb the side stair. A story game for adults, from the novel A Private Fitting.
+
+DESCRIPTION (4,000 max)
+Montmartre, 1893. Anouk Deschamps has spent her life at someone else's sewing machine. Now she has the keys to a shuttered shop at the foot of the Butte, a few hundred francs, Rosa, and a book bound in violet.
+
+BY DAY, THE SHOP
+Take orders from a doctor's wife, a laundress, a theatre costumer and a baker's daughter about to marry. Then make every garment with your own hands: lay out the pattern, cut along the chalk, pin the seams, sew by hand or work the treadle, press, and pin the final fitting at the mirror. A well-made dress sells for more, and the street talks.
+
+Hire girls, keep the rent paid, watch the money in the tin, and decide what kind of shop Deschamps et Cie will be.
+
+BY NIGHT, THE ROOMS UPSTAIRS
+Seven women climb the side stair for what they can't ask for anywhere else. A captain's lonely wife. A widow who can no longer feel. A schoolmistress who needs to be told she's wrong. Each has her own story, her own needs and her own ending, and Anouk, their Mistress, must learn to read what each of them truly wants.
+
+· A story in five acts, from 1893 to 1895, with an epilogue in 1899
+· Six hands-on dressmaking games
+· Seven women, seven paths
+· Two ways to play the evenings: Sweet & Sensual, or Sexy & Spicy. Change whenever you like
+· Original period piano music
+· No ads, no accounts, no tracking. Plays offline
+
+FOR ADULTS
+A story for adults about sex work and power between women: restraint, discipline and care, always consensual, always chosen. Suggestive, never explicit. 18+.
+
+From the novel A Private Fitting.
+
+KEYWORDS (100 max, commas, no spaces)
+story,romance,sapphic,lesbian,LGBTQ,historical,Paris,sewing,dressmaker,narrative,choices,1890s,BDSM
+
+SUPPORT URL
+https://amandaluree.github.io/deschamps-et-cie/support.html
+
+MARKETING URL
+https://amandaluree.github.io/deschamps-et-cie/about.html
+
+PRIVACY POLICY URL
+https://amandaluree.github.io/deschamps-et-cie/privacy.html
+
+VERSION
+1.0
+
+COPYRIGHT
+2026 [your name or pen name]
