@@ -347,3 +347,22 @@ body.sheet-on .sheet-card::before { display: none; }
 .p-sec > summary .sign::after { content: "+"; position: absolute; right: 0; font-weight: 400; }
 .p-sec[open] > summary .sign::after { content: '–'; }
 .task .first { display: block; font-size: .8em; font-style: italic; opacity: .8; }
+
+/* the workroom: who is at which dress */
+.wr-strip { display: flex; flex-wrap: wrap; gap: 10px 6px; margin: 4px 0 12px; }
+.wr-p { display: flex; flex-direction: column; align-items: center; width: 62px; text-align: center; line-height: 1.15; }
+.wr-p .portrait.sm { width: 48px; height: 48px; }
+.wr-p b { font-size: .78rem; margin-top: 6px; font-weight: 600; }
+.wr-p small { font-size: .72rem; color: var(--ink-soft); }
+.wr-p:not(.busy) .portrait { box-shadow: 0 0 0 3px var(--ivory), 0 0 0 5px var(--violet); }
+.wr-p:not(.busy) small { color: var(--violet); font-weight: 600; }
+.wr-p.ill .portrait { filter: grayscale(.7); }
+.portrait.xs { width: 26px; height: 26px; border-width: 1px; box-shadow: none; flex: none; } .portrait.xs span { font-size: .8rem; }
+.o-crew, .o-add { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; align-items: center; }
+.o-add > span { font-size: .8rem; color: var(--ink-soft); margin-right: 2px; }
+.crew-chip, .add-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 999px; font: inherit; font-size: .85rem; cursor: pointer; }
+.crew-chip { background: var(--mauve); border: 1px solid var(--aubergine); color: var(--ink); }
+.crew-chip i { font-style: normal; opacity: .7; margin-left: 2px; }
+.add-chip { background: transparent; border: 1px dashed var(--violet); color: var(--violet); }
+.crew-chip .task-ico, .add-chip .task-ico { width: 22px; height: 22px; margin-left: 4px; }
+.o-what.warn { color: #9a3b2e; }

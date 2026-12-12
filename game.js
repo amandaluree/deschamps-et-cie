@@ -65,7 +65,9 @@
       let m;
       if ((m = g.match(/^fr([+-]\d+)$/))) S.francs += +m[1];
       else if ((m = g.match(/^fatigue([+-]\d+)$/))) S.fatigue = clamp(S.fatigue + +m[1], 0, D.FATIGUE_MAX);
-      else if ((m = g.match(/^hands([+-]\d+)$/))) { S.hands = Math.max(0, S.hands + +m[1]); S.handsMax = Math.max(S.handsMax, S.hands); }
+      else if ((m = g.match(/^hands([+-]\d+)$/))) {
+        if (S.a2 && !S.a3) S.a2.adj = (S.a2.adj || 0) + +m[1];   // Act II: the workroom's week, on the soonest dress
+        else { S.hands = Math.max(0, S.hands + +m[1]); S.handsMax = Math.max(S.handsMax, S.hands); } }
       else if (g.startsWith('take:')) {
         const t = g.slice(5); S.tokens = S.tokens.filter(x => x !== t);
         if (t.startsWith('done:')) S.count[t.slice(5)] = 0;
@@ -320,7 +322,7 @@
   // Hungry (3+) makes her more tired; starving (4) in Acts IV–V brings Rosa's "Eat."
   function bodyTick(weekly) {
     const rosaFeeds = has('rosa') && !(S.a4 && S.a4.rosaSick);
-    const worn = S.a3 && !S.a4 ? S.hands <= 0 && S.a3.slept !== S.a3.week : S.hands < 3;   // Act III counts evening hands, so fewer
+    const worn = S.a4 ? S.hands < 3 : S.a3 ? S.hands <= 0 && S.a3.slept !== S.a3.week : S.a2 ? S.a2.late > 0 : S.hands < 3;   // Act III counts evening hands; Act II, late nights
     let h = (S.hunger || 0) + (weekly ? (worn ? 2 : 1) : (S.hands <= 0 ? 1 : 0));
     if (rosaFeeds && (weekly || S.day % 2 === 0)) h -= 1;
     S.hunger = clamp(h, 0, 4);
@@ -330,7 +332,7 @@
   function eatMeal() {
     const P = D.PROFILE, cost = S.a2 ? 4 : 1;
     if (!(S.hunger > 0)) { toast(`She isn't hungry.`); return; }
-    const evenings = S.a3 && !S.a4;   // supper upstairs doesn't take an evening hand
+    const evenings = (S.a3 && !S.a4) || (S.a2 && !S.a3);   // supper upstairs doesn't take an evening hand; in Act II there's no hand pool
     if (!evenings && S.hands < 1) { toast(`No time left to sit down and eat.`); return; }
     if (!evenings) S.hands -= 1; S.francs -= cost; S.hunger = Math.max(0, S.hunger - 2);
     Sfx.play('tap'); toast(P.eat.done[((S.day || 0) + S.francs) % P.eat.done.length]); save(); render();
@@ -392,7 +394,7 @@
   const weekWages = () => wages() + (has('rosa:full') ? A2.ROSA_WAGE : 0);
   function startWeek() {
     const a = S.a2;
-    S.handsMax = S.hands = weekHands(); a.late = 0;
+    S.handsMax = S.hands = 0; a.late = 0; a.adj = 0;
     makeOffers();
     S.screen = 'shop';
     const e = A2.EVENTS.find(e => !S.seen.includes(e.id) && needsMet(e.need));
@@ -403,7 +405,7 @@
     const a = S.a2;
     let n = 1 + Math.floor(a.rep / 8) + (Math.random() < 0.5 ? 1 : 0) + (has('prices:low') ? 1 : 0) + (has('rosa:full') ? 1 : 0) + Math.ceil(S.hires.length / 2);   // more girls at the tables, more work through the door
     if (weekDate(a.week) >= new Date(1893, 6, 17)) n -= 1;   // Paris begins to leave
-    n = clamp(n, 1, 6);
+    n = clamp(n, 1, 4);
     const onTable = new Set(a.orders.map(o => o.client));   // one order per customer on the screen at a time
     const pool = A2.CLIENTS.filter(c => (c.minRep || 0) <= a.rep && !(c.once && a.used.includes(c.id)) && !onTable.has(c.id));
     for (let i = 0; i < n && pool.length; i++) {
@@ -411,10 +413,100 @@
       pool.splice(pool.indexOf(c), 1);
       if (c.once) a.used.push(c.id);
       const price = Math.round(g.price * (has('prices:low') ? 0.85 : 1));
-      a.orders.push({ id: a.nextId++, client: c.id, garment: gid, work: g.work, done: 0, price, due: a.week + pick(A2.DUE) - 1, status: 'offer' });
+      a.orders.push({ id: a.nextId++, client: c.id, garment: gid, work: g.work, done: 0, price, due: a.week + dueWeeks(g) - 1, status: 'offer', crew: [] });
     }
   }
   const order = id => S.a2.orders.find(o => o.id === +id);
+  const dueWeeks = g => pick(A2.DUE) + (g.work >= 20 ? 1 : 0) + (g.work >= 40 ? 1 : 0);   // big dresses are wanted later
+
+  // ------------------------------------------------ the workroom: each person sits at one dress until it's done
+  const shopAct = () => S.a4 || (S.a2 && !S.a3 ? S.a2 : null);
+  function workers() {
+    const list = [];
+    if (S.a4) {
+      list.push({ id: 'anouk', name: 'Anouk', rate: K().ANOUK_SEAT });
+      list.push(S.a4.rosaSick ? { id: 'rosa', name: 'Rosa', rate: 0, ill: true } : { id: 'rosa', name: 'Rosa', rate: K().WORKROOM_ROSA });
+    } else {
+      list.push({ id: 'anouk', name: 'Anouk', rate: Math.max(4, A2.HANDS.anouk - 2 * S.fatigue) + A2.HANDS.late * (S.a2.late || 0) });
+      list.push({ id: 'rosa', name: 'Rosa', rate: has('rosa:full') ? A2.HANDS.rosaFull : A2.HANDS.rosaEvenings });
+    }
+    for (const id of S.hires) list.push({ id, name: D.GIRLS[id].name.split(' ')[0], rate: A2.GIRL_HANDS[id] || 12 });
+    if (S.a4 && has('margot:piece')) list.push({ id: 'margot', name: 'Margot', rate: A5.MARGOT_PIECE.hands });
+    return list;
+  }
+  const activeOrders = () => shopAct().orders.filter(o => o.status === 'active');
+  const seatOf = wid => activeOrders().find(o => (o.crew || []).includes(wid));
+  const freeWorkers = () => workers().filter(w => !w.ill && !seatOf(w.id));
+  function crewRate(o) {
+    const W = Object.fromEntries(workers().map(w => [w.id, w.rate]));
+    const r = (o.crew || []).reduce((s, id) => s + (W[id] || 0), 0);
+    return S.a4 && S.a4.machine && S.a4.machineOn === o.id ? Math.round(r * K().MACHINE.mult) : r;
+  }
+  const weeksLeft = o => { const r = crewRate(o); return r > 0 ? Math.ceil((o.work - o.done) / r) : Infinity; };
+  const inWeeks = n => n <= 1 ? 'this week' : n === 2 ? 'next week' : `in ${n} weeks`;
+  const names = ids => { const W = Object.fromEntries(workers().map(w => [w.id, w.name])), n = ids.map(id => W[id] || cap(id));
+    return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n[0] || ''; };
+  function seat(oid, wid) {
+    const A = shopAct(), o = A && A.orders.find(x => x.id === +oid); if (!o || o.status !== 'active') return;
+    const w = workers().find(x => x.id === wid); if (!w) return;
+    if (w.ill) { toast('Rosa is ill in bed.'); return; }
+    const from = seatOf(wid); if (from === o) return;
+    if (S.a4 && wid === 'anouk' && !S.a4.wk.anouk) {
+      if (S.hands < K().ANOUK_SEAT) { toast(`Anouk hasn't ${K().ANOUK_SEAT} hands left this week for the workroom table.`); return; }
+      S.hands -= K().ANOUK_SEAT; S.a4.wk.anouk = true;
+    }
+    if (from) from.crew = from.crew.filter(x => x !== wid);
+    (o.crew = o.crew || []).push(wid);
+    Sfx.play('tap'); Native.tap();
+    if (wid === 'anouk') craftTap(o, 0, o.work);   // her place at it: she plays what's left of its steps (each kind once ever)
+    save(); render();
+  }
+  function unseat(oid, wid) {
+    const A = shopAct(), o = A && A.orders.find(x => x.id === +oid); if (!o) return;
+    o.crew = (o.crew || []).filter(x => x !== wid);
+    if (S.a4 && wid === 'anouk' && S.a4.wk.anouk) { S.hands += K().ANOUK_SEAT; S.a4.wk.anouk = false; }
+    Sfx.play('tap'); save(); render();
+  }
+  function placeMachine(oid) { const a = S.a4; if (!a || !a.machine) return; a.machineOn = a.machineOn === +oid ? null : +oid; Sfx.play('tap'); save(); render(); }
+  // Saturday: each dress gets what the people at it sewed this week (and anything an event gave or took, on the soonest)
+  function sewWeek(A) {
+    let adj = A.adj || 0; A.adj = 0;
+    for (const o of A.orders.filter(o => o.status === 'active').sort((x, y) => x.due - y.due)) {
+      let r = crewRate(o);
+      if (adj < 0 && r) { const k = Math.max(-r, adj); r += k; adj -= k; } else if (adj > 0 && r) { r += adj; adj = 0; }
+      o.done = Math.min(o.work, o.done + r);
+      if (o.done >= o.work) { o.status = 'ready'; o.crew = []; if (S.a4 && S.a4.machineOn === o.id) S.a4.machineOn = null; }
+    }
+  }
+  // the workroom at a glance: who is at which dress, who is free
+  function workroomStrip() {
+    const ws = workers(), busy = ws.filter(w => seatOf(w.id)).length, able = ws.filter(w => !w.ill).length;
+    return `<div class="kicker">The workroom · ${busy >= able ? 'everyone is busy' : `${able - busy} of ${ws.length} free`}</div>
+      <div class="wr-strip">${ws.map(w => { const o = seatOf(w.id);
+        return `<div class="wr-p${o ? ' busy' : ''}${w.ill ? ' ill' : ''}">${portrait(w.ill ? 'rosa-ill' : w.id, 'sm')}<b>${w.name}</b><small>${w.ill ? 'ill in bed' : o ? esc(A2.GARMENTS[o.garment].name.replace(/^an? /, '')) : 'free'}</small></div>`; }).join('')}</div>`;
+  }
+  // a dress on the tables: who's at it, how far along, and whether it will be ready in time
+  function workCard(o, now) {
+    const g = A2.GARMENTS[o.garment];
+    if (o.status === 'ready') return `<li class="order slip ready"><div class="o-head"><div><b>${cap(g.name)}</b> for ${who(o.client)}<div class="o-what">Finished: delivered on Saturday</div></div></div><div class="bar"><b style="width:100%"></b></div></li>`;
+    const crew = o.crew || [], wl = weeksLeft(o), want = o.due - now + 1, late = wl > want;
+    const W = Object.fromEntries(workers().map(w => [w.id, w]));
+    const status = crew.length ? `${names(crew)} · done ${inWeeks(wl)} · wanted ${inWeeks(want)}` : `Nobody is on it · wanted ${inWeeks(want)}`;
+    const machineHere = S.a4 && S.a4.machine && S.a4.machineOn === o.id, machineFree = S.a4 && S.a4.machine && !machineHere;
+    const chips = crew.map(id => `<button class="crew-chip" data-act="unseat" data-id="${o.id}" data-w="${id}" aria-label="Take ${(W[id] || {}).name || id} off it">${portrait(id, 'xs')}<span>${(W[id] || {}).name || cap(id)}</span><i aria-hidden="true">×</i></button>`).join('')
+      + (machineHere ? `<button class="crew-chip" data-act="machine" data-id="${o.id}" aria-label="Take the machine off it">${icon('machine', 'task-ico')}<span>the machine</span><i aria-hidden="true">×</i></button>` : '');
+    const free = freeWorkers();
+    const adds = free.map(w => `<button class="add-chip" data-act="seat" data-id="${o.id}" data-w="${w.id}">${portrait(w.id, 'xs')}<span>${w.name}${S.a4 && w.id === 'anouk' ? ` (${K().ANOUK_SEAT} hands)` : ''}</span></button>`).join('')
+      + (machineFree ? `<button class="add-chip" data-act="machine" data-id="${o.id}">${icon('machine', 'task-ico')}<span>the machine</span></button>` : '');
+    return `<li class="order slip active">
+      <div class="o-head"><div><b>${cap(g.name)}</b> for ${who(o.client)}<div class="o-what${late ? ' warn' : ''}">${status}${late && crew.length ? ': <b>it will be late</b>' : ''}</div></div></div>
+      <div class="bar"><b style="width:${Math.round(100 * o.done / o.work)}%"></b></div>
+      ${chips ? `<div class="o-crew">${chips}</div>` : ''}
+      ${adds ? `<div class="o-add"><span>Put on it:</span>${adds}</div>` : ''}</li>`;
+  }
+  // what an order at the counter would take
+  const offerMeta = (o, now, cloth) => { const g = A2.GARMENTS[o.garment], one = Math.max(1, Math.ceil(g.work / 12));
+    return `one pair of hands: about ${one === 1 ? 'a week' : one + ' weeks'} · ${cloth} · wanted ${inWeeks(o.due - now + 1)}`; };
   // ------------------------------------------------ making it herself (craft.js): one or more steps play on each of Anouk's taps
   function craftTap(o, before, perTap) {
     if (!window.Craft || !Craft.on) return;
@@ -458,7 +550,7 @@
     const o = order(id), g = A2.GARMENTS[o.garment];
     if (g.cloth && S.a2.stock[g.cloth] < 1) { toast(`No ${g.cloth} in the cellar. Buy a bolt first.`); return; }
     if (g.cloth) S.a2.stock[g.cloth]--;
-    o.status = 'active'; Sfx.play('tap'); Native.tap(); save(); render();
+    o.status = 'active'; o.crew = []; Sfx.play('tap'); Native.tap(); save(); render();
   }
   function declineOrder(id) { S.a2.orders = S.a2.orders.filter(o => o.id !== +id); save(); render(); }
   function workOrder(id) {
@@ -475,7 +567,8 @@
     S.francs -= p; S.a2.stock[kind] += A2.LENGTHS_PER_BOLT; Sfx.play('coin'); save(); render();
   }
   function sewLate() {
-    S.hands += A2.HANDS.late; S.handsMax += A2.HANDS.late; S.a2.late++;
+    if (!seatOf('anouk')) { toast('She has nothing on her own table to sew.'); return; }
+    S.a2.late++;
     Sfx.play('night'); toast(S.a2.late > 1 ? 'Another night by the lamp. She will pay for it.' : 'She sews by the lamp until midnight.');
     save(); render();
   }
@@ -495,6 +588,7 @@
   function endWeek() {
     const a = S.a2, lines = [];
     if (!a.fedWeek || a.fedWeek !== a.week) { a.fedWeek = a.week; bodyTick(true); }
+    if (a.sewn !== a.week) { a.sewn = a.week; sewWeek(a); }
     // the quarter day
     if (!a.rentPaid && weekHas(a.week, A2.RENT.date)) {
       if (S.francs < A2.RENT.amount) { if (!S.sheet) { S.sheet = { kind: 'event', id: 'a2_rent', after: 'endweek' }; Sfx.play('knock'); save(); render(); } return; }
@@ -645,6 +739,7 @@
         <p class="facts" style="margin-top:10px">${ready ? 'The rooms are ready. The stair is open.' : 'The rooms are not ready for anyone to climb the stair yet.'}</p>
         <div class="actions">
           ${a.slept === a.week ? `<p class="facts">The lamp is out early this week. She sleeps, and the shop opens late.</p>` : `<button class="btn ghost" data-act="sew">Sew for the shop by lamplight: ${A3.SEW.hands} hands, +${A3.SEW.francs} fr</button>
+          ${a.coffee !== a.week ? `<button class="btn ghost" data-act="coffee3">A pot of strong coffee before the stair: +${A3.COFFEE.hands} evening hands, ${isDone(TASK.coffee) ? A3.COFFEE.stove : A3.COFFEE.francs} fr</button>` : ''}
           ${S.fatigue >= 1 ? `<button class="btn ghost" data-act="sleep3">Put the lamp out early: she wakes rested, but the shop opens late. −${A3.EARLY.francs} fr</button>` : ''}`}
           <button class="btn primary" data-act="endweek3">End the week</button>
         </div>
@@ -684,6 +779,9 @@
       if (eat || S.hands < K().VISIT) { a.missed.push(id); c.missRow = (c.missRow || 0) + 1; }
       else { a.visits.push(id); S.hands -= K().VISIT; c.missRow = 0; }
     }
+    a.wk.anouk = false;
+    const mine = seatOf('anouk');
+    if (mine) { if (S.hands >= K().ANOUK_SEAT) { S.hands -= K().ANOUK_SEAT; a.wk.anouk = true; } else mine.crew = mine.crew.filter(x => x !== 'anouk'); }
     makeOffers4();
     S.screen = 'week4'; S.room = null; S.sheet = null;
     if (eat) { S.sheet = { kind: 'event', id: a.eats ? 'a4_eat2' : 'a4_eat' }; a.eats++; Sfx.play('knock'); }
@@ -713,15 +811,15 @@
       if (mourning && Math.random() < 0.5) gid = 'mourning';
       const g = A2.GARMENTS[gid];
       if (c.once) a.used.push(c.id);
-      a.orders.push({ id: a.nextId++, client: c.id, garment: gid, work: g.work, done: 0, price: g.price,
-        cloth: g.cloth ? K().CLOTH[g.cloth] : 0, due: a.n + pick(K().DUE) - 1, status: 'offer' });
+      a.orders.push({ id: a.nextId++, client: c.id, garment: gid, work: g.work, done: 0, price: Math.round(g.price * (K().PRICE || 1)),
+        cloth: g.cloth ? K().CLOTH[g.cloth] : 0, due: a.n + dueWeeks(g) - 1, status: 'offer', crew: [] });
     }
   }
   const order4 = id => S.a4.orders.find(o => o.id === +id);
   function acceptOrder4(id) {
     const o = order4(id);
     if (S.francs < o.cloth) { toast(`Rosa needs ${o.cloth} fr for the cloth, and the tin doesn't have it.`); return; }
-    S.francs -= o.cloth; o.status = 'active'; Sfx.play('tap'); Native.tap(); save(); render();
+    S.francs -= o.cloth; o.status = 'active'; o.crew = []; Sfx.play('tap'); Native.tap(); save(); render();
   }
   function declineOrder4(id) { S.a4.orders = S.a4.orders.filter(o => o.id !== +id); save(); render(); }
   function workOrder4(id) {
@@ -753,13 +851,8 @@
       if (S.francs < K().MACHINE.inst) { if (!S.sheet) { S.sheet = { kind: 'event', id: 'a4_inst', after: 'endweek4' }; Sfx.play('knock'); save(); render(); } return; }
       S.francs -= K().MACHINE.inst; a.instLeft--; wk.inst = true; lines.push([`The machine, instalment ${K().MACHINE.weeks - a.instLeft} of ${K().MACHINE.weeks}`, -K().MACHINE.inst]);
     }
-    // the workroom sews what's on the tables, the soonest wanted first
-    let units = Math.round(workroomHands() * mult4());
-    for (const o of a.orders.filter(o => o.status === 'active').sort((x, y) => x.due - y.due)) {
-      if (units <= 0) break;
-      const k = Math.min(units, o.work - o.done); o.done += k; units -= k;
-      if (o.done >= o.work) o.status = 'ready';
-    }
+    // the workroom sews: each dress gets what the people at it put in
+    if (!wk.sewn) { wk.sewn = true; sewWeek(a); }
     let takings = 0;
     for (const o of a.orders.filter(o => o.status === 'ready')) {
       const m = made(o); S.francs += m.price; takings += m.price; S.a2.rep += 1 + m.rep; o.status = 'gone';
@@ -808,7 +901,7 @@
     let takings = 0;
     for (const o of a.orders.filter(o => o.status === 'active')) { S.francs += o.price; takings += o.price; lines.push([`${cap(A2.GARMENTS[o.garment].name)} for ${who(o.client)}`, o.price]); }
     a.orders = [];
-    const shop = Math.round(workroomHands() * mult4() * K().GAP_RATE * G.season * G.weeks);
+    const shop = Math.round(workroomHands() * (S.a4.machine ? 1.5 : 1) * K().GAP_RATE * G.season * G.weeks);
     takings += shop; S.francs += shop; lines.push([`The shop, ${G.weeks} weeks`, shop]);
     if (a.partner) { const sh = Math.round(takings * K().PARTNER_SHARE); S.francs -= sh; lines.push([`Rosa's fifth, as partner`, -sh]); }
     const regs = regulars();
@@ -886,16 +979,10 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
       if (o.status === 'offer') return `<li class="order slip offer">
         <div class="o-head">${portrait(c.id, 'sm')}<div><b>${c.name}</b><div class="o-what">${cap(g.name)} · ${o.price} fr</div></div></div>
         <p class="o-line">${c.line}</p>
-        <div class="o-meta">${g.work} hands · ${o.cloth ? `cloth ${o.cloth} fr` : (CLIENT[o.client].he ? 'his' : 'her') + ' own cloth'} · ${dueTxt}</div>
+        <div class="o-meta">${offerMeta(o, a.n, o.cloth ? `cloth ${o.cloth} fr` : (CLIENT[o.client].he ? 'his' : 'her') + ' own cloth')}</div>
         <div class="o-btns"><button class="btn primary sm" data-act="accept4" data-id="${o.id}">Take the order</button><button class="btn ghost sm" data-act="decline4" data-id="${o.id}">Turn it away</button></div></li>`;
-      const pct = Math.round(100 * o.done / o.work);
-      return `<li class="order slip ${o.status}">
-        <div class="o-head"><div><b>${cap(g.name)}</b> for ${who(o.client)}<div class="o-what">${o.status === 'ready' ? 'Finished: delivered on Saturday' : `${Math.floor(o.done)}/${o.work} hands · ${dueTxt}`}</div></div></div>
-        <div class="bar"><b style="width:${pct}%"></b></div>
-        ${o.status === 'active' ? `<button class="btn sm work" data-act="work4" data-id="${o.id}" ${S.hands ? '' : 'aria-disabled="true"'}>Sew on it herself: ${Math.min(K().ASSIGN, S.hands || K().ASSIGN)} hands${a.machine ? ', at the machine' : ''}</button>` : ''}</li>`;
+      return workCard(o, a.n);
     };
-    const crew = [...(a.rosaSick ? [] : ['Rosa']), ...S.hires.map(id => D.GIRLS[id].name.split(' ')[0])];
-    const units = Math.round(workroomHands() * mult4());
     const machineTxt = !a.machine ? `No machine. Everything is sewn by hand.` : a.machine === 'cash' ? `The machine is hers, paid for.` : `The machine: ${a.instLeft} instalments of ${K().MACHINE.inst} fr left.`;
     const nights = [...a.visits.map(id => `<li><span class="sym">${S.a3.clients[id].symbol || '·'}</span> <b>${A3.CLIENTS[id].night}</b> · ${A3.CLIENTS[id].name}
         <button class="btn ghost sm night-off" data-act="nightoff4" data-id="${id}">Cancel</button></li>`),
@@ -911,9 +998,9 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
         <h2 class="sign">Downstairs</h2>
         <div class="kicker">At the counter</div>
         ${offers.length ? `<ul class="orders">${offers.map(card).join('')}</ul>` : `<p class="facts">Nobody waiting. The bell is quiet.</p>`}
-        <div class="kicker">In the workroom</div>
+        ${workroomStrip()}
         ${active.length ? `<ul class="orders">${active.map(card).join('')}</ul>` : `<p class="facts">Nothing on the tables.</p>`}
-        <p class="facts">${icon(a.machine ? 'machine' : 'needle', 'task-ico')} ${crew.join(', ')} will put in ${units} hands on Saturday. ${machineTxt}${a.partner ? ' Rosa is a partner.' : ''}${a.rosaSick ? ' <b class="warn">Rosa is ill in bed.</b>' : ''}${has('margot:piece') ? ' Margot sews hems at home.' : ''}${K().COAL ? ` ${icon('coal', 'task-ico')} Coal this week: ${a.coalFree > 0 ? 'none to buy' : K().COAL[a.cw - 1] + ' fr'}.` : ''}</p>
+        <p class="facts">${icon(a.machine ? 'machine' : 'needle', 'task-ico')} ${machineTxt}${a.partner ? ' Rosa is a partner.' : ''}${a.rosaSick ? ' <b class="warn">Rosa is ill in bed.</b>' : ''}${has('margot:piece') ? ' Margot sews hems at home.' : ''}${K().COAL ? ` ${icon('coal', 'task-ico')} Coal this week: ${a.coalFree > 0 ? 'none to buy' : K().COAL[a.cw - 1] + ' fr'}.` : ''}</p>
         <h2 class="sign">Upstairs</h2>
         ${nights ? `<div class="kicker">This week's nights</div><ul class="nights slip">${nights}</ul>` : `<p class="facts">No nights this week.</p>`}
         ${K().EXTRA ? `<p class="facts">${a.wk.extra ? `${a.wk.extra === 1 ? 'One more evening' : 'Two more evenings'} this week, +${a.wk.extra * K().EXTRA.fee} fr. ` : ''}${a.wk.extra < K().EXTRA.max ? `<button class="btn ghost sm extra" data-act="extra4">Open another evening: ${K().EXTRA.hands} hands, +${K().EXTRA.fee} fr</button>` : ''}</p>` : ''}
@@ -1005,7 +1092,7 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
         <p class="facts rest-note">${P.restNote[S.a4 ? 4 : S.a3 ? 3 : S.a2 ? 2 : 1]}</p>
         ${meter('Hunger', S.hunger, 4, P.hunger, 3)}
         <p class="facts">${P.hungerNote}</p>
-        <button class="btn ghost sm" data-act="eat" ${S.hunger > 0 && (S.hands > 0 || (S.a3 && !S.a4)) ? '' : 'aria-disabled="true"'}>${P.eat.label}: ${S.a3 && !S.a4 ? '' : '1 hand, '}${cost} fr</button>
+        <button class="btn ghost sm" data-act="eat" ${S.hunger > 0 && (S.hands > 0 || (S.a3 && !S.a4) || (S.a2 && !S.a3)) ? '' : 'aria-disabled="true"'}>${P.eat.label}: ${(S.a3 && !S.a4) || (S.a2 && !S.a3) ? '' : '1 hand, '}${cost} fr</button>
         <ul class="sums">
           <li><span>In the tin</span><b class="${S.francs < 0 ? 'out' : 'in'}">${S.francs} fr</b></li>
           ${S.a2 ? `<li><span>Her name in the quarter</span><b>reputation ${S.a2.rep}</b></li>` : ''}
@@ -1304,7 +1391,8 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
     late() { sewLate(); },
     endweek() {
       const offers = S.a2.orders.filter(o => o.status === 'offer').length;
-      if ((S.hands > 0 || offers) && !confirmEnd) { confirmEnd = true; toast(offers ? `${offers} client${offers > 1 ? 's' : ''} still waiting at the counter. Tap again to end the week.` : `${S.hands} hands unused. Tap again to end the week.`); setTimeout(() => confirmEnd = false, 2500); return; }
+      const idle = activeOrders().length ? freeWorkers() : [];
+      if ((idle.length || offers) && !confirmEnd) { confirmEnd = true; toast(offers ? `${offers} client${offers > 1 ? 's' : ''} still waiting at the counter. Tap again to end the week.` : `${names(idle.map(w => w.id))} ${idle.length > 1 ? 'have' : 'has'} nothing to sew. Tap again to end the week.`); setTimeout(() => confirmEnd = false, 2500); return; }
       confirmEnd = false; endWeek(); window.scrollTo(0, 0);
     },
     nextweek() { if (S.a4) nextWeek4(); else if (S.a3) nextWeek3(); else nextWeek(); window.scrollTo(0, 0); },
@@ -1333,6 +1421,9 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
     accept4(el) { acceptOrder4(el.dataset.id); },
     decline4(el) { declineOrder4(el.dataset.id); },
     work4(el) { workOrder4(el.dataset.id); },
+    seat(el) { seat(el.dataset.id, el.dataset.w); },
+    unseat(el) { unseat(el.dataset.id, el.dataset.w); },
+    machine(el) { placeMachine(el.dataset.id); },
     nightoff4(el) { nightOff4(el.dataset.id); },
     nextch4() { nextChapter4(); window.scrollTo(0, 0); },
     endweek4() {
@@ -1342,6 +1433,10 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
     },
     act3() { startAct3(); window.scrollTo(0, 0); },
     week3() { Sfx.play('night'); startWeek3(); window.scrollTo(0, 0); },
+    coffee3() { const a = S.a3, C = A3.COFFEE; if (!a || a.coffee === a.week || a.slept === a.week) return;
+      const own = isDone(TASK.coffee), cost = own ? C.stove : C.francs;
+      if (S.francs < cost) { toast('Not enough in the tin for coffee.'); return; }
+      a.coffee = a.week; S.francs -= cost; S.hands += C.hands; S.handsMax += C.hands; Sfx.play('tap'); toast(own ? C.own : C.cafe); save(); render(); },
     sleep3() { const a = S.a3; if (!a || a.slept === a.week) return;
       if (S.francs < A3.EARLY.francs) { toast(`The shop can't spare a morning: not enough in the tin.`); return; }
       a.slept = a.week; S.hands = 0; S.francs -= A3.EARLY.francs; Sfx.play('night'); toast('She puts the lamp out early.'); save(); render(); },
@@ -1361,15 +1456,12 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
       if (o.status === 'offer') return `<li class="order slip offer">
         <div class="o-head">${portrait(c.id, 'sm')}<div><b>${c.name}</b><div class="o-what">${cap(g.name)} · ${o.price} fr${c.pays === 'account' ? ' <i>on account</i>' : ''}</div></div></div>
         <p class="o-line">${c.line}</p>
-        <div class="o-meta">${g.work} hands · ${clothTxt} · ${dueTxt}</div>
+        <div class="o-meta">${offerMeta(o, a.week, clothTxt)}</div>
         <div class="o-btns"><button class="btn primary sm" data-act="accept" data-id="${o.id}">Take the order</button><button class="btn ghost sm" data-act="decline" data-id="${o.id}">Turn it away</button></div></li>`;
-      const pct = Math.round(100 * o.done / o.work);
-      return `<li class="order slip ${o.status}">
-        <div class="o-head"><div><b>${cap(g.name)}</b> for ${who(o.client)}<div class="o-what">${o.status === 'ready' ? 'Finished: delivered on Saturday' : `${o.done}/${o.work} hands · ${dueTxt}`}</div></div></div>
-        <div class="bar"><b style="width:${pct}%"></b></div>
-        ${o.status === 'active' ? `<button class="btn sm work" data-act="work" data-id="${o.id}" ${S.hands ? '' : 'aria-disabled="true"'}>Put ${Math.min(A2.ASSIGN, o.work - o.done)} hands to it</button>` : ''}</li>`;
+      return workCard(o, a.week);
     };
-    const pips = `<div class="handbar" aria-label="${S.hands} of ${S.handsMax} hands left this week"><b style="width:${S.handsMax ? Math.round(100 * S.hands / S.handsMax) : 0}%"></b><span>${S.hands} / ${S.handsMax} hands</span></div>`;
+    const ws = workers(), busy = ws.filter(w => seatOf(w.id)).length;
+    const pips = `<div class="handbar" aria-label="${busy} of ${ws.length} at the tables"><b style="width:${Math.round(100 * busy / ws.length)}%"></b><span>${busy} of ${ws.length} at work</span></div>`;
     return `<header class="hud">
         <div class="hud-row"><div><div class="date">${fmtWeek(a.week)}</div><div class="sub">${rentLeft > 0 ? `Rent due in ${rentLeft} week${rentLeft > 1 ? 's' : ''}` : a.rentPaid ? 'July rent paid' : 'Rent due this week'} · reputation ${a.rep}</div></div>
         <div class="purse${S.francs < 0 ? " neg" : ""}" aria-label="${S.francs} francs">${icon('coin', 'coin')}${S.francs}<small>fr</small></div></div>
@@ -1379,7 +1471,7 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
       <section class="house shop">
         <div class="kicker">At the counter</div>
         ${offers.length ? `<ul class="orders">${offers.map(card).join('')}</ul>` : `<p class="facts">Nobody waiting. The bell is quiet.</p>`}
-        <div class="kicker">In the workroom</div>
+        ${workroomStrip()}
         ${active.length ? `<ul class="orders">${active.map(card).join('')}</ul>` : `<p class="facts">Nothing on the tables.</p>`}
         <div class="kicker">Cloth in the cellar</div>
         <div class="stock">${['cotton', 'wool', 'silk'].map(k => `<div class="bolt slip"><b>${a.stock[k]}</b><span>${k}</span>
@@ -1387,7 +1479,7 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
         <p class="facts">A bolt makes ${A2.LENGTHS_PER_BOLT} garments.</p>
         ${a.owed.length ? `<div class="kicker">Owed on account</div><ul class="sums">${a.owed.map(o => `<li><span>${CLIENT[o.client].name}</span><b>${o.amount}</b></li>`).join('')}</ul>` : ''}
         <div class="actions">
-          <button class="btn ghost" data-act="late">Sew late tonight: +${A2.HANDS.late} hands, and tiring</button>
+          ${seatOf('anouk') ? `<button class="btn ghost" data-act="late">Anouk sews late tonight: +${A2.HANDS.late} hands on her dress, and tiring</button>` : ''}
           <button class="btn primary" data-act="endweek">End the week</button>
         </div>
       </section>`;

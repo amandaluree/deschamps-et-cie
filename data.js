@@ -359,8 +359,9 @@ Upstairs, the rooms are bare and quiet. She knows, better than anyone, what else
   // brings Monsieur Pruvost. The act ends in late July, when Rosa opens the daybook to August.
   const A2 = DC.ACT2 = {};
 
-  A2.HANDS = { anouk: 12, rosaEvenings: 4, rosaFull: 10, late: 4 };   // hands per week; fatigue takes 2 each
-  A2.GIRL_HANDS = { bernadette: 8, pauline: 10, sidonie: 8 };
+  // the workroom: each person sits at one dress until it's done, and sews this much on it a week (two hands a day)
+  A2.HANDS = { anouk: 12, rosaEvenings: 4, rosaFull: 12, late: 4 };   // tiredness takes 2 from Anouk's; a late night adds 4
+  A2.GIRL_HANDS = { bernadette: 12, pauline: 12, sidonie: 12 };
   A2.LIVING = 10;             // bread, coal and lamp oil, each week
   A2.RENT = { date: [1893, 6, 1], amount: 250 };   // the July quarter day
   A2.ROSA_WAGE = 15;
@@ -378,14 +379,15 @@ Anouk has done harder sums than these. She has never done them with her own name
 
   // garments: work in hands, the cloth they need (null: the client brings her own), the price
   A2.GARMENTS = {
-    alteration: { name: `an alteration`, work: 3, cloth: null, price: 9 },
-    shirtwaist: { name: `a shirtwaist`, work: 5, cloth: 'cotton', price: 19 },
-    summer: { name: `a summer dress`, work: 8, cloth: 'cotton', price: 38 },
-    skirt: { name: `a walking skirt`, work: 8, cloth: 'wool', price: 55 },
-    mourning: { name: `a mourning bodice`, work: 7, cloth: 'wool', price: 46 },
-    costume: { name: `a stage costume`, work: 10, cloth: null, price: 48 },
-    evening: { name: `an evening bodice`, work: 12, cloth: 'silk', price: 115 },
-    wedding: { name: `a wedding dress`, work: 18, cloth: 'silk', price: 200 },
+    // work: one person at it sews 12 a week, so a summer dress is about two weeks for one, one week for two; a wedding dress four weeks alone
+    alteration: { name: `an alteration`, work: 4, cloth: null, price: 14 },
+    shirtwaist: { name: `a shirtwaist`, work: 10, cloth: 'cotton', price: 30 },
+    summer: { name: `a summer dress`, work: 16, cloth: 'cotton', price: 60 },
+    skirt: { name: `a walking skirt`, work: 16, cloth: 'wool', price: 88 },
+    mourning: { name: `a mourning bodice`, work: 14, cloth: 'wool', price: 74 },
+    costume: { name: `a stage costume`, work: 20, cloth: null, price: 76 },
+    evening: { name: `an evening bodice`, work: 24, cloth: 'silk', price: 185 },
+    wedding: { name: `a wedding dress`, work: 40, cloth: 'silk', price: 320 },
   };
 
   // clients: who comes to the counter, what she tends to order, and how she pays.
@@ -633,12 +635,15 @@ She looks around at the bare boards. "You'll want a better chair."` },
   A3.EVENINGS = 10;                   // evening hands a week; fatigue takes 2 each
   A3.VISIT = 2;                       // evening hands each client's night takes
   A3.SEW = { hands: 2, francs: 12 };
+  A3.COFFEE = { hands: 2, francs: 5, stove: 2,   // once a week: strong coffee before the stair. Cheaper from her own stove (Act I)
+    cafe: `She sends the boy from the corner café up with a pot, black, and drinks it standing at the window.`,
+    own: `She makes it on the stove in the shop, strong enough to stand a spoon in, and drinks it on the stair.` };
   A3.EARLY = { francs: 30 };          // an early night: she wakes rested, and the shop opens late and loses the morning's custom
   A3.FLOOR = 130;                     // if Act II ends with less, Rosa lends the rest: enough to furnish the rooms
   A3.STAKE = n => `Rosa looks at the tin, and then up the side stair, and counts out ${n} francs from the money she keeps back for the rent. She writes it in the daybook under Anouk's name.
 
 "For the chair," she says. "You'll pay me back when they pay you."`;  // sewing for the shop by lamplight
-  A3.SHOP = { base: 10, perRep: 1, perHand: 2.5, season: { 7: 0.25, 8: 0.6, 9: 1 } };   // perHand: what each of the girls' and Rosa's hands earns the shop by day   // the shop's week, by month
+  A3.SHOP = { base: 10, perRep: 1, perHand: 1.9, season: { 7: 0.25, 8: 0.6, 9: 1 } };   // perHand: what each of the girls' and Rosa's hands earns the shop by day   // the shop's week, by month
   A3.TALK = { gate: 1, lamp: 1 };     // what each precaution takes off the street's talk every week
 
   A3.INTRO = { title: `Upstairs`, kicker: `Act III`, art: 'upstairs',
@@ -1117,10 +1122,12 @@ Then she goes to bed in the narrow bed next door, alone, and is asleep before sh
   A4.MACHINE_UPKEEP = 5;       // oil, needles and belts for the machine
   A4.REP_CAP = 30;
   A4.ASSIGN = 3;               // Anouk's hands per tap on an order
-  A4.MACHINE = { cash: 420, inst: 30, weeks: 18, mult: 1.5 };
+  A4.MACHINE = { cash: 420, inst: 30, weeks: 18, mult: 2 };   // mult: whoever sews the dress it's on goes twice as fast
+  A4.ANOUK_SEAT = 6;           // a place at the workroom table takes six of Anouk's hands a week, and sews six
+  A4.PRICE = 1;                // what clients pay, against the garment's price
   A4.CLOTH = { cotton: 9, wool: 24, silk: 55 };   // Rosa buys the cloth for each order as it's taken
   A4.DUE = [2, 3, 3, 4];
-  A4.GAP_RATE = 1.2;           // francs, net of cloth, per workroom hand, in the months between
+  A4.GAP_RATE = 0.9;           // francs, net of cloth, per workroom hand, in the months between
   A4.GAP_NIGHTS = 0.4;         // share of the regulars' nights Anouk manages in the months between
 
   A4.INTRO = { title: `The Better Machine`, kicker: `Act IV · 1894`, art: 'machine',
@@ -1130,7 +1137,7 @@ The bell rings most mornings now. The violet book has a mark against most nights
 
 Downstairs there are more orders than hands. Upstairs there are more women than nights. And on Monday a man with a bowler hat and a catalogue is coming to show her a machine.
 
-<em>From now on there is one pool of hands each week, for the shop and the book together. Whatever she doesn't spend, she rests.</em>` };
+<em>From now on Anouk's own hands are one pool each week, for the shop and the book together. A place at the workroom table takes six of them. Whatever she doesn't spend, she rests.</em>` };
 
   A4.GAPS = [
     { title: `April and May`, weeks: 8, season: 1,
@@ -1531,6 +1538,7 @@ She loses the first glove in under a minute. By the end she has lost both shoes 
   A5.UPKEEP = 35;              // lamp oil and gas for the long dark, bread dearer every week
   A5.PAWN = { ring: 40, machine: 180, redeem: 200 };
   A5.MARGOT_PIECE = { hands: 4, wage: 8 };
+  A5.PRICE = 0.7;              // winter: clients haggle, and pay less
 
   A5.INTRO = { title: `No Right to Survive`, kicker: `Act V · Winter 1894`, art: 'winter',
     text: `December 1894. The last of the New Year's gowns are on the tables. After them, Rosa says, nothing until Easter. Every house in Paris goes quiet in January, and the small ones go under.
