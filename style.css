@@ -18,7 +18,7 @@
   --sage: #85876C;
   --ink-soft: rgba(48, 35, 45, .68);
   --rule: rgba(48, 35, 45, .28);
-  --ok: #5f7a52;
+  --ok: #4a6340;   /* darkened to meet WCAG AA (4.5:1) on the paper */
   --warn: #9b3b4c;
   --display: 'Cormorant Garamond', 'Times New Roman', serif;
   --body: 'Source Serif 4', Georgia, serif;
@@ -96,7 +96,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .room-art, .room-hero { position: relative; background-size: cover; background-position: center; display: grid; place-items: center; background-color: var(--mauve); overflow: hidden; }
 .room-art { width: 132px; min-height: 104px; flex: none; border-right: 1px solid var(--rule); }
 .room-txt { padding: 10px 14px 10px 0; flex: 1; display: flex; flex-direction: column; justify-content: center; }
-.room .floor, .roomview .floor { font-size: .64rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; }
+.room .floor, .roomview .floor { font-size: .64rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-soft); font-weight: 600; margin-bottom: 4px; }
 .room .name { font-family: var(--display); font-size: 1.3rem; font-weight: 600; margin: 1px 0 7px; color: var(--ink); }
 .bar { height: 4px; background: rgba(48,35,45,.12); overflow: hidden; }
 .bar b { display: block; height: 100%; background: var(--violet); transition: width .4s; }
@@ -142,9 +142,10 @@ button.task:active { border-color: var(--violet); outline: 1.5px dashed var(--vi
 .task .cost { font-size: .8rem; color: var(--aubergine); white-space: nowrap; font-weight: 700; }
 .task .cost.short { color: var(--warn); font-weight: 400; white-space: normal; text-align: right; max-width: 40%; font-style: italic; }
 button.task[aria-disabled="true"] { opacity: .55; }
-.task.done { opacity: .6; background: transparent; border-color: transparent; border-bottom: 1px solid var(--rule); }
+.task.done { background: transparent; border-color: transparent; border-bottom: 1px solid var(--rule); }
+.task.done .lbl, .task.locked .lbl, .task.later .lbl, .task.later .cost, .task.locked .cost { color: var(--ink-soft); }
 .task.done .tick { color: var(--ok); font-weight: 700; }
-.task.locked, .task.later { opacity: .55; background: transparent; border-style: dashed; }
+.task.locked, .task.later { background: transparent; border-style: dashed; }
 .task.later .lbl { font-style: italic; }
 
 /* ---------------- intro, opening and endings: a printed plate above, the text on paper below */
@@ -335,7 +336,7 @@ body.sheet-on .sheet-card::before { display: none; }
 
 /* the workroom: who is at which dress */
 .wr-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(60px + 4.8rem)), 1fr)); gap: 8px; margin: 4px 0 12px; }
-.wr-p { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 5px 8px 5px 5px; border-radius: 26px; background: rgba(255,255,255,.35); border: 1px solid var(--rule); line-height: 1.15; min-width: 0; }
+.wr-p { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 5px 8px 5px 5px; border-radius: 26px; background: rgba(255,255,255,.35); border: 1px solid var(--rule); line-height: 1.3; min-width: 0; }
 .wr-p .portrait.sm { width: 38px; height: 38px; grid-row: 1 / span 2; }
 .wr-p b { font-size: .85rem; font-weight: 600; align-self: end; }
 .wr-p small { font-size: .75rem; color: var(--ink-soft); align-self: start; overflow-wrap: break-word; }
