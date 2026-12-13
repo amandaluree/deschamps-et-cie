@@ -1106,6 +1106,8 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
         ${women.length ? `<ul class="p-people p-women">${women.map(([id, c]) => `<li>${(c.bond || 0) >= 10 && pairOk(id) ? `<div class="portrait sm pair" style="background-image:url(art/scenes/pair-${id}.jpg)" aria-hidden="true"></div>` : portrait(id, 'sm')}<div><b><span class="sym">${c.symbol || '·'}</span> ${A3.CLIENTS[id].name}</b><p>${c.stage === 'gone' ? P.gone : (faded() ? (P.women[id] || '').replace(/^Comes [^.]*\.\s*/, '') : P.women[id] || '')}${c.nights ? ` <em>${c.nights} evening${c.nights > 1 ? 's' : ''}.</em>` : ''}</p></div></li>`).join('')}</ul>` : `<p class="facts">Nobody has climbed the side stair yet.</p>`}
         ${rules.length ? `<div class="kicker">Her terms, as she's learned them</div><ul class="p-facts p-terms">${rules.map(r => `<li>${A3.RULES[r]}</li>`).join('')}</ul>` : ''}`, false) : ''}
       <div class="actions"><button class="btn ghost" data-act="heattoggle">${D.HEAT.toggle[faded() ? 'fade' : 'full']}</button>${S.a2 ? `<button class="btn ghost" data-act="crafttoggle">Making garments herself: ${window.Craft && Craft.on ? 'on' : 'off'}</button>` : ''}<button class="btn primary" data-act="unprofile">Back</button></div>
+      <div class="restart">${askRestart ? `<div class="slip restart-ask"><p><b>Start again from the very beginning?</b> The shop, the money, the girls and everyone upstairs: all of it will be gone. This can't be undone.</p>
+        <div class="actions"><button class="btn primary" data-act="restartno">Keep playing</button><button class="btn ghost danger" data-act="restartyes">Yes, start over</button></div></div>` : `<button class="btn ghost sm" data-act="restartask">Restart the game</button>`}</div>
     </section>`;
   }
 
@@ -1405,7 +1407,10 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
     heattoggle() { const k = faded() ? 'full' : 'fade'; localStorage.setItem(HEAT_KEY, k); toast(D.HEAT.toast[k]); render(); },
     crafttoggle() { if (!window.Craft) return; Craft.set(!Craft.on); toast(Craft.on ? 'She makes them herself: cutting, pinning, sewing.' : 'One tap an order: the girls do the rest.'); render(); },
     profile() { if (S.sheet) return; S.profileBack = S.screen; S.screen = 'profile'; Sfx.play('tap'); save(); render(); window.scrollTo(0, 0); },
-    unprofile() { S.screen = S.profileBack || 'house'; S.profileBack = null; save(); render(); window.scrollTo(0, 0); },
+    restartask() { askRestart = true; Sfx.play('tap'); render(); const el = document.querySelector('.restart'); if (el) el.scrollIntoView({ block: 'center' }); },
+    restartno() { askRestart = false; render(); },
+    restartyes() { askRestart = false; S = fresh(); save(); render(); window.scrollTo(0, 0); toast('A new beginning: Montmartre, 1893.'); },
+    unprofile() { askRestart = false; S.screen = S.profileBack || 'house'; S.profileBack = null; save(); render(); window.scrollTo(0, 0); },
     act5() { startAct5(); window.scrollTo(0, 0); },
     epi0() { S.epi = 0; S.screen = 'epilogue'; S.sheet = null; save(); render(); window.scrollTo(0, 0); },
     epi() { if (S.epi < A5.EPILOGUE.length - 1) S.epi++; save(); render(); window.scrollTo(0, 0); },
@@ -1444,7 +1449,7 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
     endweek3() { if (S.hands > 0 && !confirmEnd) { confirmEnd = true; toast(`${S.hands} evening hands unused. Tap again to end the week.`); setTimeout(() => confirmEnd = false, 2500); return; } confirmEnd = false; endWeek3(); window.scrollTo(0, 0); },
     endchoice(el) { S.a2.end.choice = +el.dataset.i; Sfx.play('night'); save(); render(); },
   };
-  let confirmEnd = false;
+  let confirmEnd = false, askRestart = false;
   function shopScreen() {
     const a = S.a2;
     const offers = a.orders.filter(o => o.status === 'offer'), active = a.orders.filter(o => o.status !== 'offer');

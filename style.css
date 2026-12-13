@@ -366,3 +366,8 @@ body.sheet-on .sheet-card::before { display: none; }
 .add-chip { background: transparent; border: 1px dashed var(--violet); color: var(--violet); }
 .crew-chip .task-ico, .add-chip .task-ico { width: 22px; height: 22px; margin-left: 4px; }
 .o-what.warn { color: #9a3b2e; }
+.restart { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--rule); text-align: center; }
+.restart-ask { text-align: left; }
+.restart-ask p { margin: 0 0 4px; }
+.restart-ask .actions { margin-top: 12px; }
+.btn.danger { color: #8a2a2a; border-color: rgba(138,42,42,.4); }
