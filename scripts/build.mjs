@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..'), www = join(root, 'www');
 await rm(www, { recursive: true, force: true });
 await mkdir(join(www, 'fonts'), { recursive: true });
-for (const f of ['style.css', 'native.js', 'sfx.js', 'music.js', 'craft.js', 'data.js', 'game.js']) await cp(join(root, f), join(www, f));
+for (const f of ['style.css', 'native.js', 'sfx.js', 'music.js', 'data.js', 'game.js']) await cp(join(root, f), join(www, f));
 await cp(join(root, 'art'), join(www, 'art'), { recursive: true });
 
 // the two typefaces, in the weights the game uses (latin and latin-ext cover French)

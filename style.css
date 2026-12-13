@@ -304,21 +304,6 @@ button.tired.hungry { border: 0; cursor: pointer; font-family: inherit; backgrou
 .sheet-scene[style*="pair-"] { background-position: center 18%; }
 .rest-note { margin: -4px 0 14px; font-size: .9rem; }
 
-/* ---------------- making garments by hand (craft.js) */
-#craft { position: fixed; inset: 0; z-index: 40; background: rgba(48, 35, 45, .55); display: flex; align-items: center; justify-content: center; padding: 10px; }
-#craft[hidden] { display: none; }
-.craft-card { width: min(100%, 480px); background: var(--ivory); border-radius: 6px; padding: 14px 14px 12px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
-.craft-card h2 { font-size: 1.6rem; margin-bottom: .15em; }
-.craft-i { font-size: .88rem; color: var(--ink-soft); margin: 0 0 10px; line-height: 1.4; }
-.craft-stage { position: relative; width: 100%; }
-.craft-stage canvas { display: block; margin: 0 auto; border-radius: 4px; touch-action: none; user-select: none; -webkit-user-select: none; }
-.craft-verdict { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 2rem; font-weight: 700; color: var(--ivory); background: rgba(48, 35, 45, .55); border-radius: 4px; text-align: center; padding: 0 20px; }
-.craft-verdict[hidden] { display: none; }
-.craft-foot { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
-.craft-s { flex: 1; font-size: .85rem; color: var(--ink-soft); }
-.craft-foot .btn { width: auto; margin: 0; padding: .5rem 1rem; }
-.craft-foot .btn[hidden] { display: none; }
-body.crafting { overflow: hidden; }
 
 /* the age gate */
 .age-gate .btn + .btn { margin-top: .6rem; }
