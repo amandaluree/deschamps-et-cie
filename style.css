@@ -334,12 +334,13 @@ body.sheet-on .sheet-card::before { display: none; }
 .task .first { display: block; font-size: .8em; font-style: italic; opacity: .8; }
 
 /* the workroom: who is at which dress */
-.wr-strip { display: flex; flex-wrap: wrap; gap: 10px 6px; margin: 4px 0 12px; }
-.wr-p { display: flex; flex-direction: column; align-items: center; width: 62px; text-align: center; line-height: 1.15; }
-.wr-p .portrait.sm { width: 48px; height: 48px; }
-.wr-p b { font-size: .78rem; margin-top: 6px; font-weight: 600; }
-.wr-p small { font-size: .72rem; color: var(--ink-soft); }
-.wr-p:not(.busy) .portrait { box-shadow: 0 0 0 3px var(--ivory), 0 0 0 5px var(--violet); }
+.wr-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(60px + 4.8rem)), 1fr)); gap: 8px; margin: 4px 0 12px; }
+.wr-p { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 5px 8px 5px 5px; border-radius: 26px; background: rgba(255,255,255,.35); border: 1px solid var(--rule); line-height: 1.15; min-width: 0; }
+.wr-p .portrait.sm { width: 38px; height: 38px; grid-row: 1 / span 2; }
+.wr-p b { font-size: .85rem; font-weight: 600; align-self: end; }
+.wr-p small { font-size: .75rem; color: var(--ink-soft); align-self: start; overflow-wrap: break-word; }
+.wr-p:not(.busy) { border-color: var(--violet); }
+.wr-p:not(.busy) .portrait { box-shadow: 0 0 0 2px var(--ivory), 0 0 0 3px var(--violet); }
 .wr-p:not(.busy) small { color: var(--violet); font-weight: 600; }
 .wr-p.ill .portrait { filter: grayscale(.7); }
 .portrait.xs { width: 26px; height: 26px; border-width: 1px; box-shadow: none; flex: none; } .portrait.xs span { font-size: .8rem; }
