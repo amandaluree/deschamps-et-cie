@@ -1330,7 +1330,7 @@ On Thursday two men carry it down the cellar stair. The girls stand round it as 
       </section>`;
     }
     else if (scr === 'profile') html = profileScreen();
-    if (!NO_ME.has(scr) && !S.sheet) html += `<button class="me-btn" data-act="profile" aria-label="Anouk: who you are">${portrait('anouk')}${S.hunger >= 3 || S.fatigue >= 3 ? '<i class="me-dot"></i>' : ''}</button>`;
+    if ((!NO_ME.has(scr) || (scr === 'epilogue' && S.epi >= A5.EPILOGUE.length - 1)) && !S.sheet) html += `<button class="me-btn" data-act="profile" aria-label="Anouk: who you are">${portrait('anouk')}${S.hunger >= 3 || S.fatigue >= 3 ? '<i class="me-dot"></i>' : ''}</button>`;
     $screen.innerHTML = html;
     if (window.Music) Music.mood(musicMood(scr));
     $screen.dataset.screen = scr;
